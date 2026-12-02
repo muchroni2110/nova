@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04121c">
+<meta name="mobile-web-app-capable" content="yes">
+<title>NOVA Asisten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tenang, sigap, sopan — asisten pribadi di HUD
+   IDEA: layar kokpit holografik, satu inti bercahaya yang mendengar
+   PICTURE: inti lingkaran berlapis cincin berputar, bereaksi saat mendengar/bicara
+   COLOUR & TYPE: biru malam pekat, sian holo, aksen jingga hangat; Chakra Petch
+   LAYOUT: status di atas, inti di tengah, percakapan, input di bawah */
+:root{--bg:#04121c;--bg2:#08202e;--holo:#5fe3ff;--holo2:#1aa6c9;--warm:#ffb347;--ink:#dff7ff;--dim:#7fa9b8;--line:rgba(95,227,255,.22)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 28%,#0b3145 0%,var(--bg) 62%);color:var(--ink);font:16px/1.5 "Chakra Petch",system-ui,sans-serif;overflow-x:clip;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(95,227,255,.03) 0 1px,transparent 1px 4px)}
+.app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:12px 16px 16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-weight:700;font-size:20px;letter-spacing:.04em;color:var(--holo)}
+.brand small{display:block;font-size:13px;font-weight:400;color:var(--dim);letter-spacing:0}
+.hbtn{min-width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(8,32,46,.7);color:var(--ink);font:inherit;font-size:14px;padding:0 12px;cursor:pointer}
+.hbtn.on{border-color:var(--warm);color:var(--warm)}
+.core{position:relative;width:min(74vw,300px);aspect-ratio:1;margin:14px auto 6px;border:0;background:none;padding:0;cursor:pointer;display:block}
+.core svg{width:100%;height:100%;overflow:visible}
+.r1{animation:spin 26s linear infinite;transform-origin:150px 150px}
+.r2{animation:spin 14s linear infinite reverse;transform-origin:150px 150px}
+.r3{animation:spin 40s linear infinite;transform-origin:150px 150px}
+.glow{transition:r .3s,opacity .3s}
+.core.listen .r2{animation-duration:3s}.core.listen .glow{opacity:1}
+.core.speak .r1{animation-duration:6s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.core.listen .heart{animation:pulse .9s ease-in-out infinite;transform-origin:150px 150px}
+.state{text-align:center;color:var(--holo);font-size:15px;min-height:24px}
+.hint{text-align:center;color:var(--dim);font-size:13px;margin:2px 0 10px}
+.log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0 10px;min-height:120px;max-height:38vh}
+.msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.me{align-self:flex-end;background:#0f3a50;border:1px solid var(--line)}
+.ai{align-self:flex-start;background:rgba(95,227,255,.07);border:1px solid var(--line);color:var(--ink)}
+.go{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--warm);color:#1d1100;font-weight:700;text-decoration:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips button{flex:none;min-height:38px;border-radius:19px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:0 14px;cursor:pointer}
+form.bar{display:flex;gap:8px}
+.bar input{flex:1;height:48px;border-radius:14px;border:1px solid var(--line);background:#061a25;color:var(--ink);font:inherit;font-size:16px;padding:0 14px}
+.bar button,.btn{height:48px;min-width:48px;border-radius:14px;border:0;background:var(--holo);color:#022;font:inherit;font-weight:700;padding:0 16px;cursor:pointer}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+.sheet{position:fixed;inset:0;background:rgba(0,8,14,.7);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet.open{display:flex}
+.panel{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:var(--bg2);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.panel h2{margin:0 0 12px;font-size:22px;color:var(--holo)}
+.panel h3{margin:18px 0 6px;font-size:16px}
+.panel label{display:block;font-size:14px;color:var(--dim);margin:10px 0 4px}
+.panel input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:#061a25;color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
+.apps{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--dim)}
+.apps span{border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+.apps button{background:none;border:0;color:var(--warm);font:inherit;cursor:pointer;padding:0 0 0 4px}
+.row{display:flex;gap:8px;margin-top:14px}.row .btn{flex:1}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.note{font-size:13px;color:var(--dim)}
+@media(prefers-reduced-motion:reduce){.r1,.r2,.r3,.heart{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header>
+  <div class="brand" id="bName">NOVA<small id="bSub">Asisten pribadi</small></div>
+  <div style="display:flex;gap:8px">
+   <button class="hbtn" id="wakeBtn" aria-pressed="false" title="Mode siaga: dengarkan terus, aktif saat namanya dipanggil">Siaga</button>
+   <button class="hbtn" id="setBtn" aria-label="Pengaturan">⚙</button>
+  </div>
+ </header>
+
+ <button class="core" id="core" aria-label="Ketuk untuk bicara">
+  <svg viewBox="0 0 300 300" aria-hidden="true">
+   <defs>
+    <radialGradient id="g1"><stop offset="0" stop-color="#e9fdff"/><stop offset=".35" stop-color="#5fe3ff"/><stop offset="1" stop-color="#5fe3ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fe3ff"/><stop offset="1" stop-color="#1aa6c9" stop-opacity=".2"/></linearGradient>
+   </defs>
+   <circle class="glow" cx="150" cy="150" r="120" fill="url(#g1)" opacity=".28"/>
+   <g class="r3"><circle cx="150" cy="150" r="142" fill="none" stroke="#5fe3ff" stroke-opacity=".25" stroke-width="1" stroke-dasharray="2 6"/>
+    <path d="M150 8 A142 142 0 0 1 270 74" fill="none" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/></g>
+   <g class="r1" id="ticks"></g>
+   <g class="r2"><circle cx="150" cy="150" r="98" fill="none" stroke="url(#g2)" stroke-width="10" stroke-dasharray="120 34 40 34"/></g>
+   <circle cx="150" cy="150" r="78" fill="#04121c" stroke="#5fe3ff" stroke-opacity=".5"/>
+   <g class="heart">
+    <circle cx="150" cy="150" r="56" fill="none" stroke="#5fe3ff" stroke-width="2"/>
+    <circle cx="150" cy="150" r="34" fill="url(#g1)"/>
+    <circle cx="150" cy="150" r="14" fill="#f2feff"/>
+   </g>
+  </svg>
+ </button>
+ <div class="state" id="state">Siap melayani</div>
+ <div class="hint" id="hint">Ketuk inti untuk bicara</div>
+
+ <div class="log" id="log" aria-live="polite"></div>
+
+ <div class="chips" id="chips"></div>
+ <form class="bar" id="bar">
+  <input id="txt" placeholder="Ketik perintah, mis. buka WhatsApp" autocomplete="off" enterkeyhint="send">
+  <button type="submit" aria-label="Kirim">➤</button>
+ </form>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+ <div class="panel">
+  <h2 id="setTitle">Pengaturan</h2>
+  <label for="sName">Nama asisten (juga kata panggil di mode siaga)</label>
+  <input id="sName">
+  <label for="sUser">Panggil saya</label>
+  <input id="sUser" placeholder="mis. Bos, Kak Rina, Tuan">
+  <h3>Aplikasi bawaan</h3>
+  <div class="apps" id="appList"></div>
+  <h3>Tambah aplikasi sendiri</h3>
+  <p class="note">Nama paket ada di Play Store: buka halaman aplikasinya, lihat bagian <b>id=</b> di alamatnya. Contoh: <b>com.mobile.legends</b>.</p>
+  <label for="cName">Nama yang diucapkan</label><input id="cName" placeholder="mis. mobile legends">
+  <label for="cPkg">Nama paket</label><input id="cPkg" placeholder="mis. com.mobile.legends">
+  <div class="row"><button class="btn ghost" id="addApp">Tambah</button></div>
+  <div class="apps" id="custList" style="margin-top:10px"></div>
+  <div class="row"><button class="btn" id="saveSet">Simpan</button><button class="btn ghost" id="closeSet">Tutup</button></div>
+ </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('nova_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('nova_'+k,JSON.stringify(v))}catch(e){}}};
+let cfg=store.get('cfg',{name:'NOVA',user:'Bos'});
+let custom=store.get('apps',[]);
+const NA=window.Android||null;
+let installed=[];
+if(NA){try{installed=JSON.parse(NA.apps())}catch(e){}}
+
+// ticks on ring
+$('#ticks').innerHTML=Array.from({length:60},(_,i)=>{const a=i*6*Math.PI/180,r1=118,r2=i%5?124:130;return `<line x1="${150+r1*Math.cos(a)}" y1="${150+r1*Math.sin(a)}" x2="${150+r2*Math.cos(a)}" y2="${150+r2*Math.sin(a)}" stroke="#5fe3ff" stroke-opacity="${i%5?.35:.9}" stroke-width="${i%5?1:2}"/>`}).join('');
+
+// ---- Daftar aplikasi: web = tautan https yang dibuka aplikasinya, sch = skema khusus
+const APPS=[
+ {n:'WhatsApp',a:['whatsapp','wa','whats app','wasap'],p:'com.whatsapp',sch:'whatsapp://send'},
+ {n:'YouTube',a:['youtube','yutub','you tube'],p:'com.google.android.youtube',web:'www.youtube.com/'},
+ {n:'Instagram',a:['instagram','ig','insta'],p:'com.instagram.android',web:'www.instagram.com/'},
+ {n:'TikTok',a:['tiktok','tik tok'],p:'com.ss.android.ugc.trill',web:'www.tiktok.com/',nopkg:true},
+ {n:'Facebook',a:['facebook','fb','fesbuk'],p:'com.facebook.katana',web:'www.facebook.com/'},
+ {n:'X',a:['twitter','x'],p:'com.twitter.android',web:'x.com/'},
+ {n:'Threads',a:['threads'],p:'com.instagram.barcelona',web:'www.threads.net/'},
+ {n:'Telegram',a:['telegram','tele'],p:'org.telegram.messenger',sch:'tg://resolve?domain=telegram'},
+ {n:'Spotify',a:['spotify','spotifi'],p:'com.spotify.music',web:'open.spotify.com/'},
+ {n:'Gmail',a:['gmail','email','surel'],p:'com.google.android.gm',web:'mail.google.com/mail/'},
+ {n:'Google Maps',a:['maps','google maps','peta','map'],p:'com.google.android.apps.maps',web:'maps.google.com/'},
+ {n:'Kalender',a:['kalender','calendar'],p:'com.google.android.calendar',web:'calendar.google.com/'},
+ {n:'Google Drive',a:['drive','google drive'],p:'com.google.android.apps.docs',web:'drive.google.com/'},
+ {n:'Google Foto',a:['foto','galeri','google foto','photos','google photos'],p:'com.google.android.apps.photos',web:'photos.google.com/'},
+ {n:'Play Store',a:['play store','playstore','toko aplikasi'],p:'com.android.vending',sch:'market://search?q=aplikasi'},
+ {n:'Shopee',a:['shopee','sopi'],p:'com.shopee.id',web:'shopee.co.id/'},
+ {n:'Tokopedia',a:['tokopedia','tokped'],p:'com.tokopedia.tkpd',web:'www.tokopedia.com/'},
+ {n:'Lazada',a:['lazada'],p:'com.lazada.android',web:'www.lazada.co.id/'},
+ {n:'Gojek',a:['gojek','go jek','gojak'],p:'com.gojek.app',sch:'gojek://home'},
+ {n:'Grab',a:['grab'],p:'com.grabtaxi.passenger',sch:'grab://open'},
+ {n:'Netflix',a:['netflix'],p:'com.netflix.mediaclient',web:'www.netflix.com/'},
+ {n:'Discord',a:['discord'],p:'com.discord',web:'discord.com/app'},
+ {n:'Zoom',a:['zoom'],p:'us.zoom.videomeetings',sch:'zoomus://'},
+ {n:'LINE',a:['line'],p:'jp.naver.line.android',web:'line.me/R/'},
+ {n:'CapCut',a:['capcut','cap cut'],p:'com.lemon.lvoverseas',web:'www.capcut.com/'},
+ {n:'DANA',a:['dana'],p:'id.dana',sch:'dana://'},
+];
+const store_url=p=>'https://play.google.com/store/apps/details?id='+p;
+function appUrl(app){
+ const fb=';S.browser_fallback_url='+encodeURIComponent(app.p?store_url(app.p):'https://www.google.com')+';end';
+ if(app.web){return 'intent://'+app.web+'#Intent;scheme=https;'+(app.nopkg?'':'package='+app.p+';')+fb.slice(1)}
+ if(app.sch){const m=app.sch.match(/^([a-z]+):\/\/(.*)$/);if(m)return 'intent://'+m[2]+'#Intent;scheme='+m[1]+';package='+app.p+fb;return app.sch}
+ return 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+app.p+fb;
+}
+const allApps=()=>[...custom.map(c=>({n:c.n,a:[c.n.toLowerCase()],p:c.p})),...APPS,...installed.map(x=>({n:x.n,a:[x.n.toLowerCase()],p:x.p}))];
+function findApp(q){q=q.replace(/\b(aplikasi|app|apk|dong|ya|sekarang|tolong|please|nya)\b/g,' ').replace(/\s+/g,' ').trim();
+ let best=null,bl=0;for(const app of allApps())for(const al of app.a){if((q===al||q.includes(al))&&al.length>bl){best=app;bl=al.length}}return best}
+
+// ---- Suara
+let voice=null,speaking=false;
+function pickVoice(){const v=speechSynthesis.getVoices();voice=v.find(x=>/id[-_]ID/i.test(x.lang))||v.find(x=>/^id/i.test(x.lang))||null}
+if(!NA&&'speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t,done){
+ if(NA){core.classList.add('speak');speaking=true;NA.speak(t.replace(/<[^>]+>/g,''));done&&done();return}
+ if(!('speechSynthesis' in window)){done&&done();return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));
+ u.lang='id-ID';if(voice)u.voice=voice;u.rate=1.05;u.pitch=.9;
+ core.classList.add('speak');u.onend=u.onerror=()=>{core.classList.remove('speak');done&&done()};speechSynthesis.speak(u);
+}
+
+// ---- Log
+const log=$('#log');
+function add(who,html,link){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=html;
+ if(link){const a=document.createElement('a');a.className='go';a.href=link.url;a.textContent='Buka '+link.label+' ▸';a.rel='noopener';d.appendChild(document.createElement('br'));d.appendChild(a)}
+ log.appendChild(d);log.scrollTop=log.scrollHeight;while(log.children.length>40)log.firstChild.remove()}
+function reply(text,link,auto){add('ai',esc(text),link);say(text);if(link&&auto!==false){setTimeout(()=>{try{NA?NA.openUrl(link.url):(location.href=link.url)}catch(e){}},650)}}
+function openApp(app,U){if(NA){add('ai',esc(`Membuka ${app.n}, ${U}.`));say(`Membuka ${app.n}, ${U}.`);setTimeout(()=>{if(!NA.openPackage(app.p))NA.openUrl(appUrl(app))},500);return}reply(`Membuka ${app.n}, ${U}.`,{url:appUrl(app),label:app.n})}
+
+// ---- Otak perintah
+const sapa=()=>{const h=new Date().getHours();return h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam'};
+const JOKES=['Kenapa programmer suka gelap? Karena cahaya menarik bug.','Saya mau jadi kalkulator, tapi takut dihitung-hitung jasanya.','Baterai saya tidak pernah lelah. Yang lelah biasanya sinyal.','Kenapa awan jarang bertengkar? Karena kalau marah langsung hujan, lalu reda sendiri.'];
+const nums={nol:0,satu:1,dua:2,tiga:3,empat:4,lima:5,enam:6,tujuh:7,delapan:8,sembilan:9,sepuluh:10,sebelas:11,seratus:100,seribu:1000};
+function calc(e){e=e.replace(/\b(dikali|kali|x)\b/g,'*').replace(/\b(dibagi|bagi)\b/g,'/').replace(/\b(tambah|ditambah|plus)\b/g,'+').replace(/\b(kurang|dikurangi|minus)\b/g,'-').replace(/,/g,'.').replace(/\b[a-z]+\b/g,w=>w in nums?nums[w]:'');
+ e=e.replace(/[^0-9+\-*/(). ]/g,'');if(!/\d/.test(e))return null;try{const r=Function('"use strict";return('+e+')')();return Number.isFinite(r)?Math.round(r*1e6)/1e6:null}catch(x){return null}}
+
+function sysCmd(t){
+ const U=cfg.user,ok=(msg,fail)=>r=>reply(r?msg:fail||`Maaf ${U}, perintah itu tidak didukung di HP ini.`);
+ let m;
+ if(/senter|flash|lampu hp|lampu kilat/.test(t)){const off=/mati|matikan|padam|off/.test(t);return()=>ok(off?'Senter dimatikan.':'Senter menyala.')(NA.system(off?'senter_off':'senter_on',0,0))}
+ if(m=t.match(/(?:alarm|bangunkan|bangunin).*?(?:jam|pukul)?\s*(\d{1,2})(?:[:.](\d{2}))?\s*(pagi|siang|sore|malam)?/)){
+  let h=+m[1],mi=+(m[2]||0);if((m[3]==='sore'||m[3]==='malam')&&h<12)h+=12;if(m[3]==='siang'&&h<11)h+=12;if(h>23||mi>59)return null;
+  return()=>ok(`Alarm dipasang pukul ${String(h).padStart(2,'0')}.${String(mi).padStart(2,'0')}, ${U}.`)(NA.system('alarm',h,mi))}
+ if(/(lihat|buka|daftar) alarm/.test(t))return()=>ok('Membuka daftar alarm.')(NA.system('alarm_list',0,0));
+ if(m=t.match(/timer\s+(\d+)\s*(detik|menit|jam)/)){const sec=+m[1]*(m[2]==='jam'?3600:m[2]==='menit'?60:1);return()=>ok(`Timer ${m[1]} ${m[2]} dimulai.`)(NA.system('timer',sec,0))}
+ if(/\b(kamera|camera|foto selfie|ambil foto)\b/.test(t))return()=>ok('Membuka kamera.')(NA.system('kamera',0,0));
+ if(/\bwifi|wi-fi\b/.test(t))return()=>ok('Membuka pengaturan Wi-Fi.')(NA.system('wifi',0,0));
+ if(/bluetooth/.test(t))return()=>ok('Membuka pengaturan Bluetooth.')(NA.system('bluetooth',0,0));
+ if(/\b(gps|lokasi)\b/.test(t)&&/buka|nyalakan|aktifkan|pengaturan/.test(t))return()=>ok('Membuka pengaturan lokasi.')(NA.system('lokasi',0,0));
+ if(/^(buka |bukain )?(pengaturan|setting|settings|setelan)$/.test(t))return()=>ok('Membuka pengaturan.')(NA.system('pengaturan',0,0));
+ return null}
+
+async function handle(raw){
+ let t=raw.toLowerCase().trim().replace(/[?!.]+$/,'');
+ const nm=cfg.name.toLowerCase();t=t.replace(new RegExp('^(hai |hei |halo |ok |oke )?'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[, ]*'),'').trim();
+ const U=cfg.user;let m;
+ if(!t){reply(`Ya, ${U}? Ada yang bisa saya bantu?`);return}
+ if(NA){const sys=sysCmd(t);if(sys){sys();return}}
+ if(m=t.match(/^(?:tolong |coba |bisa )?(?:buka|bukain|bukakan|jalankan|nyalakan|open|launch)\s+(.+)/)){
+  const app=findApp(m[1]);
+  if(!app&&NA){const sys=sysCmd(m[1]);if(sys){sys();return}}
+  if(/kamera|camera|setting|pengaturan|kalkulator|senter|alarm/.test(m[1])&&!app){reply(`Maaf ${U}, versi web belum boleh membuka ${m[1]} karena dibatasi Android. Versi aplikasi asli bisa.`);return}
+  if(!app){reply(`Aplikasi "${m[1]}" belum saya kenal, ${U}. ${NA?'Pastikan aplikasinya terpasang, atau':''} Tambahkan lewat Pengaturan dengan nama paketnya.`);return}
+  openApp(app,U);return}
+ if(m=t.match(/^(?:putar|putarkan|setel|play|mainkan)\s+(?:lagu\s+)?(.+?)(?:\s+di\s+(youtube|spotify))?$/)){
+  const q=encodeURIComponent(m[1]);
+  if(m[2]==='spotify'){reply(`Mencari ${m[1]} di Spotify.`,{url:'intent://open.spotify.com/search/'+q+'#Intent;scheme=https;package=com.spotify.music;S.browser_fallback_url='+encodeURIComponent('https://open.spotify.com/search/'+q)+';end',label:'Spotify'});return}
+  reply(`Memutar ${m[1]} di YouTube.`,{url:'intent://www.youtube.com/results?search_query='+q+'#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url='+encodeURIComponent('https://www.youtube.com/results?search_query='+q)+';end',label:'YouTube'});return}
+ if(m=t.match(/^(?:arahkan|navigasi|rute|antar|jalan)\s+(?:saya\s+)?ke\s+(.+)/)){
+  const q=encodeURIComponent(m[1]);reply(`Menyiapkan rute ke ${m[1]}.`,{url:'https://www.google.com/maps/dir/?api=1&destination='+q,label:'Maps'});return}
+ if(m=t.match(/^(?:telepon|telpon|telfon|hubungi|call)\s+([\d+ \-]{6,})$/)){
+  const n=m[1].replace(/[^\d+]/g,'');reply(`Menelepon ${n}.`,{url:'tel:'+n,label:'Telepon'});return}
+ if(m=t.match(/^(?:wa|whatsapp|chat|kirim wa|kirim pesan)\s+(?:ke\s+)?([\d+ \-]{8,}?)(?:\s+(?:bilang|isi|pesan|pesannya)\s+(.+))?$/)){
+  let n=m[1].replace(/[^\d]/g,'');if(n.startsWith('0'))n='62'+n.slice(1);
+  reply(`Membuka chat WhatsApp ke ${n}.`,{url:'https://wa.me/'+n+(m[2]?'?text='+encodeURIComponent(m[2]):''),label:'WhatsApp'});return}
+ if(m=t.match(/^(?:cari|cariin|carikan|search|googling|google)\s+(.+)/)){
+  reply(`Mencari ${m[1]}.`,{url:'https://www.google.com/search?q='+encodeURIComponent(m[1]),label:'Google'});return}
+ if(/cuaca|hujan/.test(t)){reply(`Saya cek prakiraan cuaca untuk ${U}.`,{url:'https://www.google.com/search?q='+encodeURIComponent('cuaca hari ini'),label:'Cuaca'});return}
+ if(/jam berapa|pukul berapa|\bjam\b$/.test(t)){const d=new Date();reply(`Sekarang pukul ${d.getHours()} lewat ${d.getMinutes()} menit, ${U}.`);return}
+ if(/tanggal|hari apa|hari ini/.test(t)){reply(`Hari ini ${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}.`);return}
+ if(/baterai|batre|batrai/.test(t)){if(navigator.getBattery){const b=await navigator.getBattery();reply(`Baterai ${Math.round(b.level*100)} persen${b.charging?', sedang diisi':''}.`)}else reply('Maaf, browser ini tidak memberi info baterai.');return}
+ if(m=t.match(/^(?:hitung|berapa)\s+(.+)/)){const r=calc(m[1]);if(r!==null){reply(`Hasilnya ${String(r).replace('.',',')}.`);return}}
+ if(/lelucon|lucu|jokes?|candaan/.test(t)){reply(JOKES[Math.floor(Math.random()*JOKES.length)]);return}
+ if(/siapa (kamu|anda|namamu)|nama kamu/.test(t)){reply(`Saya ${cfg.name}, asisten pribadi ${U}. Saya bisa membuka aplikasi, mencari, memutar musik, dan lainnya.`);return}
+ if(/terima ?kasih|makasih|thanks/.test(t)){reply(`Sama-sama, ${U}. Senang membantu.`);return}
+ if(/^(halo|hai|hei|hi|pagi|siang|sore|malam|assalamualaikum)/.test(t)){reply(/assalam/.test(t)?`Waalaikumsalam, ${U}.`:`${sapa()}, ${U}. Siap melayani.`);return}
+ if(/bisa apa|perintah|bantuan|help/.test(t)){reply((NA?'Coba: nyalakan senter, buka kamera, alarm jam 5 pagi, timer 10 menit, ':'Coba: ')+'buka WhatsApp, putar lagu santai, cari resep nasi goreng, arahkan ke Pantai Kuta, jam berapa, hitung 25 kali 4, atau WA ke 0812 3456 7890 bilang halo.');return}
+ const app=findApp(t);if(app){openApp(app,U);return}
+ reply(`Maaf ${U}, saya belum paham. Coba bilang "buka YouTube" atau "bisa apa".`);
+}
+
+// ---- Pengenalan suara
+const core=$('#core'),stateEl=$('#state'),hint=$('#hint');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false,wake=false;
+function setState(s){stateEl.textContent=s}
+function makeRec(cont){const r=new SR();r.lang='id-ID';r.interimResults=true;r.continuous=cont;r.maxAlternatives=1;return r}
+let nmode='tap';
+function nativeListen(mode){nmode=mode;speaking=false;NA.stopSpeak();NA.listen()}
+const ERR={1:'Jaringan lambat',2:'Jaringan bermasalah',3:'Gangguan audio',5:'Gangguan',6:'Tidak terdengar apa-apa',7:'Tidak terdengar jelas',8:'Pengenal suara sibuk',9:'Izin mikrofon belum diberikan',nosr:'Pengenal suara Google tidak tersedia di HP ini'};
+window.onNative=(ev,d)=>{
+ if(ev==='start'){listening=true;core.classList.add('listen');setState(nmode==='wake'?`Siaga — panggil "${cfg.name}"`:'Mendengarkan…')}
+ else if(ev==='partial'){if(nmode==='tap')setState('“'+d+'”')}
+ else if(ev==='result'){if(nmode==='wake'&&!d.toLowerCase().includes(cfg.name.toLowerCase()))return;add('me',esc(d));handle(d).then(()=>{if(!wake)setState('Siap melayani')})}
+ else if(ev==='error'){if(nmode==='tap'||!/^[67]$/.test(d))setState(ERR[d]||'Gangguan: '+d);if(d==='9'||d==='nosr'){wake=false;updWake()}}
+ else if(ev==='end'){listening=false;core.classList.remove('listen');if(wake&&!speaking)setTimeout(()=>{if(wake&&!listening&&!speaking)nativeListen('wake')},500)}
+ else if(ev==='speakEnd'){speaking=false;core.classList.remove('speak');if(wake&&!listening)setTimeout(()=>nativeListen('wake'),400)}
+};
+function listenOnce(){
+ if(NA){if(listening&&nmode==='tap'){NA.stopListen();return}if(listening)NA.stopListen();setTimeout(()=>nativeListen('tap'),listening?250:0);return}
+ if(!SR){add('ai','Browser ini belum mendukung input suara. Pakai Google Chrome di Android, atau ketik perintah di bawah.');return}
+ if(listening){rec&&rec.stop();return}
+ speechSynthesis&&speechSynthesis.cancel();
+ rec=makeRec(false);let final='';
+ rec.onstart=()=>{listening=true;core.classList.add('listen');setState('Mendengarkan…')};
+ rec.onresult=e=>{let s='';for(const r of e.results){s+=r[0].transcript;if(r.isFinal)final=s}setState('“'+s+'”')};
+ rec.onerror=e=>{setState(e.error==='not-allowed'?'Izin mikrofon ditolak':e.error==='no-speech'?'Tidak terdengar apa-apa':'Gangguan: '+e.error)};
+ rec.onend=()=>{listening=false;core.classList.remove('listen');if(final){add('me',esc(final));setState('Memproses');handle(final).then(()=>setState('Siap melayani'))}else if(stateEl.textContent==='Mendengarkan…')setState('Siap melayani');if(wake)startWake()};
+ if(wake)stopWake(true);
+ try{rec.start()}catch(e){}
+}
+let wrec=null;
+function startWake(){if(NA){if(wake&&!listening)nativeListen('wake');return}if(!SR||!wake||listening)return;wrec=makeRec(true);
+ wrec.onresult=e=>{const r=e.results[e.results.length-1];if(!r.isFinal)return;const s=r[0].transcript.trim();
+  if(s.toLowerCase().includes(cfg.name.toLowerCase())){add('me',esc(s));handle(s)}};
+ wrec.onend=()=>{if(wake&&!listening)setTimeout(startWake,300)};
+ wrec.onerror=e=>{if(e.error==='not-allowed'){wake=false;updWake();setState('Izin mikrofon ditolak')}};
+ try{wrec.start();setState(`Siaga — panggil "${cfg.name}"`)}catch(e){}}
+function stopWake(temp){if(NA&&!temp){NA.stopListen()}if(wrec){wrec.onend=null;try{wrec.stop()}catch(e){}wrec=null}if(!temp)setState('Siap melayani')}
+function updWake(){$('#wakeBtn').classList.toggle('on',wake);$('#wakeBtn').setAttribute('aria-pressed',wake);hint.textContent=wake?`Ucapkan "${cfg.name}, buka YouTube"`:'Ketuk inti untuk bicara'}
+$('#wakeBtn').onclick=()=>{wake=!wake;updWake();wake?startWake():stopWake()};
+core.onclick=listenOnce;
+
+$('#bar').onsubmit=e=>{e.preventDefault();const v=$('#txt').value.trim();if(!v)return;$('#txt').value='';add('me',esc(v));handle(v)};
+const CH=NA?['Buka WhatsApp','Nyalakan senter','Buka kamera','Alarm jam 5 pagi','Putar lagu santai','Bisa apa']:['Buka WhatsApp','Putar lagu santai','Jam berapa','Cuaca','Buka YouTube','Bisa apa'];
+$('#chips').innerHTML=CH.map(c=>`<button type="button">${c}</button>`).join('');
+$('#chips').onclick=e=>{if(e.target.tagName==='BUTTON'){const v=e.target.textContent;add('me',esc(v));handle(v)}};
+
+// ---- Pengaturan
+function renderBrand(){$('#bName').firstChild.nodeValue=cfg.name;core.setAttribute('aria-label','Ketuk untuk bicara dengan '+cfg.name);document.title=cfg.name+' Asisten'}
+function renderCust(){$('#custList').innerHTML=custom.map((c,i)=>`<span>${esc(c.n)} · ${esc(c.p)}<button data-i="${i}" aria-label="Hapus">✕</button></span>`).join('')||'<span>Belum ada</span>'}
+$('#appList').innerHTML=APPS.map(a=>`<span>${esc(a.n)}</span>`).join('');
+$('#setBtn').onclick=()=>{$('#sName').value=cfg.name;$('#sUser').value=cfg.user;renderCust();$('#sheet').classList.add('open')};
+$('#closeSet').onclick=()=>$('#sheet').classList.remove('open');
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').classList.remove('open')};
+$('#addApp').onclick=()=>{const n=$('#cName').value.trim(),p=$('#cPkg').value.trim();if(!n||!/^[a-zA-Z0-9_.]+$/.test(p))return;custom.push({n,p});store.set('apps',custom);$('#cName').value=$('#cPkg').value='';renderCust()};
+$('#custList').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){custom.splice(+i,1);store.set('apps',custom);renderCust()}};
+$('#saveSet').onclick=()=>{cfg.name=$('#sName').value.trim()||'NOVA';cfg.user=$('#sUser').value.trim()||'Bos';store.set('cfg',cfg);renderBrand();updWake();$('#sheet').classList.remove('open');reply(`Pengaturan disimpan. Saya ${cfg.name}, siap membantu ${cfg.user}.`)};
+
+renderBrand();
+add('ai',esc(`${sapa()}, ${cfg.user}. Saya ${cfg.name}. Ketuk inti lalu bilang, misalnya, "buka WhatsApp".`));
+}
+</script>
+</body>
+</html>
