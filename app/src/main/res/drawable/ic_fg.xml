@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- cincin luar -->
+    <path android:strokeColor="#5FE3FF" android:strokeWidth="3" android:fillColor="#00000000"
+        android:pathData="M54,30 A24,24 0 1,1 53.99,30 Z" />
+    <!-- busur jingga -->
+    <path android:strokeColor="#FFB347" android:strokeWidth="3" android:fillColor="#00000000"
+        android:strokeLineCap="round"
+        android:pathData="M54,25 A29,29 0 0,1 79,40" />
+    <!-- inti -->
+    <path android:fillColor="#5FE3FF"
+        android:pathData="M54,42 A12,12 0 1,1 53.99,42 Z" />
+    <path android:fillColor="#F2FEFF"
+        android:pathData="M54,49 A5,5 0 1,1 53.99,49 Z" />
+</vector>
