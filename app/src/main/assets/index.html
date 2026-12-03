@@ -3,106 +3,136 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#04121c">
-<meta name="mobile-web-app-capable" content="yes">
-<title>NOVA Asisten</title>
+<meta name="theme-color" content="#030b14">
+<title>NOVA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: tenang, sigap, sopan — asisten pribadi di HUD
-   IDEA: layar kokpit holografik, satu inti bercahaya yang mendengar
-   PICTURE: inti lingkaran berlapis cincin berputar, bereaksi saat mendengar/bicara
-   COLOUR & TYPE: biru malam pekat, sian holo, aksen jingga hangat; Chakra Petch
-   LAYOUT: status di atas, inti di tengah, percakapan, input di bawah */
-:root{--bg:#04121c;--bg2:#08202e;--holo:#5fe3ff;--holo2:#1aa6c9;--warm:#ffb347;--ink:#dff7ff;--dim:#7fa9b8;--line:rgba(95,227,255,.22)}
+/* VOICE: tenang, cerdas, elegan — asisten pribadi, bukan chatbot
+   IDEA: kokpit holografik; satu inti bercahaya yang bernapas, mendengar, berpikir, berbicara
+   PICTURE: inti lingkaran berlapis cincin + gelombang suara yang hidup sesuai status
+   COLOUR & TYPE: navy pekat & hitam, biru listrik, aksen jingga hangat; Chakra Petch
+   LAYOUT: status di atas, inti di tengah, gelombang, percakapan, input di bawah */
+:root{--bg:#030b14;--bg2:#071827;--panel:#0a2033;--holo:#4fd8ff;--elec:#2f8cff;--warm:#ffb347;--ink:#e3f6ff;--dim:#80a5b8;--bad:#ff6b6b;--line:rgba(79,216,255,.22)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(120% 70% at 50% 28%,#0b3145 0%,var(--bg) 62%);color:var(--ink);font:16px/1.5 "Chakra Petch",system-ui,sans-serif;overflow-x:clip;
+body{margin:0;background:radial-gradient(120% 70% at 50% 26%,#0b2c46 0%,#05121f 48%,var(--bg) 75%);color:var(--ink);font:16px/1.5 "Chakra Petch",system-ui,sans-serif;overflow-x:clip;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(95,227,255,.03) 0 1px,transparent 1px 4px)}
-.app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:12px 16px 16px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(79,216,255,.025) 0 1px,transparent 1px 4px)}
+.app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:10px 16px 14px}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .brand{font-weight:700;font-size:20px;letter-spacing:.04em;color:var(--holo)}
-.brand small{display:block;font-size:13px;font-weight:400;color:var(--dim);letter-spacing:0}
-.hbtn{min-width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(8,32,46,.7);color:var(--ink);font:inherit;font-size:14px;padding:0 12px;cursor:pointer}
+.brand small{display:block;font-size:12px;font-weight:400;color:var(--dim);letter-spacing:0}
+.hb{display:flex;gap:6px}
+.hbtn{min-width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(7,24,39,.75);color:var(--ink);font:inherit;font-size:14px;padding:0 11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .hbtn.on{border-color:var(--warm);color:var(--warm)}
-.core{position:relative;width:min(74vw,300px);aspect-ratio:1;margin:14px auto 6px;border:0;background:none;padding:0;cursor:pointer;display:block}
+.hbtn svg{width:20px;height:20px}
+.net{display:none;margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.4);color:#ffd2d2;font-size:13px}
+.net.show{display:block}
+.core{position:relative;width:min(66vw,270px);aspect-ratio:1;margin:10px auto 0;border:0;background:none;padding:0;cursor:pointer;display:block}
 .core svg{width:100%;height:100%;overflow:visible}
 .r1{animation:spin 26s linear infinite;transform-origin:150px 150px}
 .r2{animation:spin 14s linear infinite reverse;transform-origin:150px 150px}
 .r3{animation:spin 40s linear infinite;transform-origin:150px 150px}
-.glow{transition:r .3s,opacity .3s}
-.core.listen .r2{animation-duration:3s}.core.listen .glow{opacity:1}
-.core.speak .r1{animation-duration:6s}
+.glow{transition:opacity .4s}
+.heart{transform-origin:150px 150px;animation:breathe 4s ease-in-out infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{50%{transform:scale(1.06)}}
-.core.listen .heart{animation:pulse .9s ease-in-out infinite;transform-origin:150px 150px}
-.state{text-align:center;color:var(--holo);font-size:15px;min-height:24px}
-.hint{text-align:center;color:var(--dim);font-size:13px;margin:2px 0 10px}
-.log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0 10px;min-height:120px;max-height:38vh}
-.msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
-.me{align-self:flex-end;background:#0f3a50;border:1px solid var(--line)}
-.ai{align-self:flex-start;background:rgba(95,227,255,.07);border:1px solid var(--line);color:var(--ink)}
+@keyframes breathe{50%{transform:scale(1.03)}}
+@keyframes pulse{50%{transform:scale(1.08)}}
+[data-s=listening] .r2{animation-duration:3s}[data-s=listening] .glow{opacity:.9}[data-s=listening] .heart{animation:pulse .9s ease-in-out infinite}
+[data-s=thinking] .r1{animation-duration:4s}[data-s=thinking] .r2{animation-duration:2s}[data-s=thinking] .arc{stroke:#4fd8ff}
+[data-s=speaking] .glow{opacity:.7}[data-s=speaking] .heart{animation:pulse .5s ease-in-out infinite}
+.status{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--holo)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--holo);box-shadow:0 0 10px var(--holo)}
+[data-s=idle] .chip{color:var(--dim)}[data-s=idle] .chip i{background:var(--dim);box-shadow:none}
+[data-s=thinking] .chip{color:var(--elec)}[data-s=thinking] .chip i{background:var(--elec);animation:blink .8s infinite}
+[data-s=speaking] .chip{color:var(--warm);border-color:rgba(255,179,71,.4)}[data-s=speaking] .chip i{background:var(--warm);box-shadow:0 0 10px var(--warm)}
+@keyframes blink{50%{opacity:.2}}
+.state{color:var(--ink);font-size:14px;min-height:21px;text-align:center;opacity:.85}
+.wave{display:flex;align-items:center;justify-content:center;gap:4px;height:38px;margin:6px 0 4px}
+.wave b{display:block;width:4px;height:6px;border-radius:3px;background:linear-gradient(var(--holo),var(--elec));opacity:.35;transition:height .12s,opacity .3s}
+[data-s=listening] .wave b,[data-s=speaking] .wave b,[data-s=thinking] .wave b{opacity:1}
+[data-s=speaking] .wave b{background:linear-gradient(#ffd79a,var(--warm))}
+.log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0 10px;min-height:110px;max-height:36vh}
+.msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.me{align-self:flex-end;background:#0e3550;border:1px solid var(--line)}
+.ai{align-self:flex-start;background:rgba(79,216,255,.07);border:1px solid var(--line)}
+.ai.err{border-color:rgba(255,107,107,.45);background:rgba(255,107,107,.08)}
+.ai .tag{display:block;font-size:11px;color:var(--dim);margin-bottom:2px;letter-spacing:.05em}
+.dots{display:inline-flex;gap:5px;padding:4px 2px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--holo);animation:blink 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 .go{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--warm);color:#1d1100;font-weight:700;text-decoration:none}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chips button{flex:none;min-height:38px;border-radius:19px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:0 14px;cursor:pointer}
 form.bar{display:flex;gap:8px}
-.bar input{flex:1;height:48px;border-radius:14px;border:1px solid var(--line);background:#061a25;color:var(--ink);font:inherit;font-size:16px;padding:0 14px}
+.bar input{flex:1;height:48px;border-radius:14px;border:1px solid var(--line);background:#051522;color:var(--ink);font:inherit;font-size:16px;padding:0 14px}
 .bar button,.btn{height:48px;min-width:48px;border-radius:14px;border:0;background:var(--holo);color:#022;font:inherit;font-weight:700;padding:0 16px;cursor:pointer}
 :focus-visible{outline:2px solid var(--warm);outline-offset:2px}
-.sheet{position:fixed;inset:0;background:rgba(0,8,14,.7);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet{position:fixed;inset:0;background:rgba(0,6,12,.72);display:none;align-items:flex-end;justify-content:center;z-index:5}
 .sheet.open{display:flex}
-.panel{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:var(--bg2);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
-.panel h2{margin:0 0 12px;font-size:22px;color:var(--holo)}
-.panel h3{margin:18px 0 6px;font-size:16px}
+.panel{width:100%;max-width:560px;max-height:90vh;overflow-y:auto;background:var(--bg2);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.panel h2{margin:0 0 6px;font-size:22px;color:var(--holo)}
+.panel h3{margin:20px 0 6px;font-size:16px;color:var(--ink)}
 .panel label{display:block;font-size:14px;color:var(--dim);margin:10px 0 4px}
-.panel input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:#061a25;color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
+.panel input[type=text],.panel input[type=url],.panel input[type=password]{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:#051522;color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:6px;font-size:15px}
+.tg input{width:22px;height:22px;accent-color:var(--holo)}
+input[type=range]{width:100%;accent-color:var(--holo);height:32px}
 .apps{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--dim)}
 .apps span{border:1px solid var(--line);border-radius:8px;padding:3px 8px}
 .apps button{background:none;border:0;color:var(--warm);font:inherit;cursor:pointer;padding:0 0 0 4px}
-.row{display:flex;gap:8px;margin-top:14px}.row .btn{flex:1}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.row .btn{flex:1}
 .ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
-.note{font-size:13px;color:var(--dim)}
+.note{font-size:13px;color:var(--dim);margin:4px 0}
+.ok{color:#7dffb2}.bad{color:var(--bad)}
+.bar2{height:10px;border-radius:6px;background:#051522;border:1px solid var(--line);overflow:hidden;margin-top:8px}.bar2 i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--elec),var(--holo));transition:width .4s}
+.mdl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}.mdl b{display:block}.mdl .note{margin:2px 0 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.seg label{flex:1;min-width:90px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--ink);cursor:pointer}.seg input{accent-color:var(--holo)}
+.kbd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-top:6px;font-size:14px}.kbd b{display:block;overflow-wrap:anywhere}.kbd small{color:var(--dim)}.kbd button{flex:none;min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--warm);font:inherit;cursor:pointer}
+select{height:46px;border-radius:12px;border:1px solid var(--line);background:#051522;color:var(--ink);font:inherit;font-size:16px;padding:0 10px;width:100%}
+.src{display:block;margin-top:6px;font-size:12px;color:var(--dim)}
+.credit{font-size:12px;color:var(--dim);text-align:center;margin-top:18px}
 @media(prefers-reduced-motion:reduce){.r1,.r2,.r3,.heart{animation:none!important}}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app" data-s="idle">
  <header>
-  <div class="brand" id="bName">NOVA<small id="bSub">Asisten pribadi</small></div>
-  <div style="display:flex;gap:8px">
-   <button class="hbtn" id="wakeBtn" aria-pressed="false" title="Mode siaga: dengarkan terus, aktif saat namanya dipanggil">Siaga</button>
+  <div class="brand" id="bName">NOVA<small>Your Intelligent Personal Assistant</small></div>
+  <div class="hb">
+   <button class="hbtn" id="muteBtn" aria-pressed="false" aria-label="Bisukan suara"></button>
+   <button class="hbtn" id="wakeBtn" aria-pressed="false" title="Mode siaga: dengar terus, aktif saat namanya dipanggil">Siaga</button>
    <button class="hbtn" id="setBtn" aria-label="Pengaturan">⚙</button>
   </div>
  </header>
+ <div class="net" id="net" role="status">Tidak ada koneksi internet. Perintah dasar tetap jalan; percakapan AI dan suara premium menunggu koneksi.</div>
 
  <button class="core" id="core" aria-label="Ketuk untuk bicara">
   <svg viewBox="0 0 300 300" aria-hidden="true">
    <defs>
-    <radialGradient id="g1"><stop offset="0" stop-color="#e9fdff"/><stop offset=".35" stop-color="#5fe3ff"/><stop offset="1" stop-color="#5fe3ff" stop-opacity="0"/></radialGradient>
-    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fe3ff"/><stop offset="1" stop-color="#1aa6c9" stop-opacity=".2"/></linearGradient>
+    <radialGradient id="g1"><stop offset="0" stop-color="#eefcff"/><stop offset=".35" stop-color="#4fd8ff"/><stop offset="1" stop-color="#2f8cff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fd8ff"/><stop offset="1" stop-color="#2f8cff" stop-opacity=".2"/></linearGradient>
    </defs>
-   <circle class="glow" cx="150" cy="150" r="120" fill="url(#g1)" opacity=".28"/>
-   <g class="r3"><circle cx="150" cy="150" r="142" fill="none" stroke="#5fe3ff" stroke-opacity=".25" stroke-width="1" stroke-dasharray="2 6"/>
-    <path d="M150 8 A142 142 0 0 1 270 74" fill="none" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/></g>
+   <circle class="glow" cx="150" cy="150" r="124" fill="url(#g1)" opacity=".25"/>
+   <g class="r3"><circle cx="150" cy="150" r="142" fill="none" stroke="#4fd8ff" stroke-opacity=".25" stroke-width="1" stroke-dasharray="2 6"/>
+    <path class="arc" d="M150 8 A142 142 0 0 1 270 74" fill="none" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/></g>
    <g class="r1" id="ticks"></g>
    <g class="r2"><circle cx="150" cy="150" r="98" fill="none" stroke="url(#g2)" stroke-width="10" stroke-dasharray="120 34 40 34"/></g>
-   <circle cx="150" cy="150" r="78" fill="#04121c" stroke="#5fe3ff" stroke-opacity=".5"/>
+   <circle cx="150" cy="150" r="78" fill="#030b14" stroke="#4fd8ff" stroke-opacity=".5"/>
    <g class="heart">
-    <circle cx="150" cy="150" r="56" fill="none" stroke="#5fe3ff" stroke-width="2"/>
+    <circle cx="150" cy="150" r="56" fill="none" stroke="#4fd8ff" stroke-width="2"/>
     <circle cx="150" cy="150" r="34" fill="url(#g1)"/>
     <circle cx="150" cy="150" r="14" fill="#f2feff"/>
    </g>
   </svg>
  </button>
- <div class="state" id="state">Siap melayani</div>
- <div class="hint" id="hint">Ketuk inti untuk bicara</div>
+ <div class="status"><span class="chip"><i></i><span id="chip">SIAGA</span></span><div class="state" id="state">Ketuk inti untuk bicara</div></div>
+ <div class="wave" id="wave" aria-hidden="true"></div>
 
  <div class="log" id="log" aria-live="polite"></div>
-
  <div class="chips" id="chips"></div>
  <form class="bar" id="bar">
-  <input id="txt" placeholder="Ketik perintah, mis. buka WhatsApp" autocomplete="off" enterkeyhint="send">
+  <input id="txt" placeholder="Ketik perintah atau pertanyaan…" autocomplete="off" enterkeyhint="send">
   <button type="submit" aria-label="Kirim">➤</button>
  </form>
 </div>
@@ -110,37 +140,146 @@ form.bar{display:flex;gap:8px}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
  <div class="panel">
   <h2 id="setTitle">Pengaturan</h2>
-  <label for="sName">Nama asisten (juga kata panggil di mode siaga)</label>
-  <input id="sName">
-  <label for="sUser">Panggil saya</label>
-  <input id="sUser" placeholder="mis. Bos, Kak Rina, Tuan">
+
+  <h3>Identitas</h3>
+  <label for="sName">Nama asisten (juga kata panggil di mode siaga)</label><input type="text" id="sName">
+  <label for="sUser">Panggil saya</label><input type="text" id="sUser" placeholder="mis. Bos, Pak Roni, Tuan">
+
+  <h3>Pengetahuan NOVA</h3>
+  <p class="note">Unggah dokumen (PDF, Word .docx, TXT, Markdown, CSV, JSON, HTML). NOVA akan membacanya dan memakai isinya saat menjawab, juga saat offline. Bisa juga lewat suara: "ingat bahwa …".</p>
+  <label for="kbCat">Kategori</label>
+  <select id="kbCat"><option value="umum">Umum</option><option value="logika">Logika &amp; Matematika</option><option value="sains">Sains &amp; Teknik</option><option value="islam">Agama Islam</option></select>
+  <div class="row"><label class="btn" for="kbFile" style="display:flex;align-items:center;justify-content:center">＋ Unggah dokumen</label></div>
+  <input type="file" id="kbFile" multiple accept=".pdf,.docx,.txt,.md,.csv,.json,.html,.htm,.tsv,.xml,text/*,application/pdf" hidden>
+  <p class="note" id="kbOut" aria-live="polite"></p>
+  <label class="tg">Gunakan pengetahuan saat menjawab <input type="checkbox" id="sKb"></label>
+  <div id="kbList"></div>
+
+  <h3>Mesin AI</h3>
+  <div class="seg" role="radiogroup" aria-label="Mesin AI">
+   <label><input type="radio" name="eng" value="auto"> Otomatis</label>
+   <label><input type="radio" name="eng" value="offline"> Offline</label>
+   <label><input type="radio" name="eng" value="online"> Online</label>
+  </div>
+  <p class="note">Otomatis: pakai AI offline di HP bila modelnya ada, jika tidak memakai backend online.</p>
+
+  <h3>AI offline (gratis, tanpa internet)</h3>
+  <p class="note">Model open source dijalankan langsung di HP dengan llama.cpp. Unduh sekali lewat Wi-Fi.</p>
+  <div id="mdlList"></div>
+  <div class="bar2" id="dlBar" hidden><i id="dlFill"></i></div>
+  <p class="note" id="dlOut" aria-live="polite"></p>
+
+  <h3>AI online &amp; suara premium (opsional)</h3>
+  <p class="note">Alamat backend NOVA Anda (Cloudflare Worker). API key OpenAI dan ElevenLabs disimpan di backend, bukan di aplikasi.</p>
+  <label for="sUrl">Alamat backend</label><input type="url" id="sUrl" placeholder="https://nova-backend.namaanda.workers.dev" autocomplete="off">
+  <label for="sKey">Kunci aplikasi (APP_KEY)</label><input type="password" id="sKey" placeholder="sama dengan APP_KEY di backend" autocomplete="off">
+  <div class="row"><button class="btn ghost" id="testBtn" type="button">Tes koneksi</button></div>
+  <p class="note" id="testOut" aria-live="polite"></p>
+  <label class="tg">Percakapan AI untuk pertanyaan umum <input type="checkbox" id="sAi"></label>
+  <label class="tg">Suara premium (ElevenLabs) <input type="checkbox" id="sVoice"></label>
+  <label class="tg">Percakapan berlanjut (otomatis mendengar lagi) <input type="checkbox" id="sCont"></label>
+
+  <h3>Audio</h3>
+  <label for="sVol">Volume suara NOVA</label><input type="range" id="sVol" min="0" max="100" step="5">
+  <label class="tg">Bisukan suara (jawaban tetap tampil sebagai teks) <input type="checkbox" id="sMute"></label>
+
+  <h3>Suara neural offline (Bahasa Indonesia)</h3>
+  <p class="note">Suara AI Piper "news_tts" (open source, sherpa-onnx) yang berjalan di HP tanpa internet. Lebih alami dari suara bawaan HP. Unduh sekali ±67 MB.</p>
+  <div id="nvBox"></div>
+  <label class="tg">Pakai suara neural bila suara premium tidak aktif <input type="checkbox" id="sNeural"></label>
+  <label for="sNpitch">Nada suara neural</label>
+  <select id="sNpitch"><option value="1">Asli (wanita, jernih)</option><option value="0.9">Sedikit lebih rendah</option><option value="0.85">Rendah</option><option value="0.78">Paling rendah (lebih berat, sedikit kurang natural)</option></select>
+
+  <h3>Nada &amp; gaya bicara</h3>
+  <label class="tg">Belajar dari cara saya berbicara <input type="checkbox" id="sLearn"></label>
+  <p class="note" id="styleOut"></p>
+  <div class="row"><button class="btn ghost" id="styleReset" type="button">Ulangi pembelajaran gaya</button></div>
+
+  <h3>Suara saya untuk NOVA (opsional)</h3>
+  <p class="note">Buat suara NOVA dari rekaman suara Anda sendiri (butuh backend dan paket ElevenLabs yang mendukung kloning). Rekam 1–2 menit di tempat tenang. Rekaman langsung dikirim ke akun ElevenLabs Anda dan tidak disimpan di HP.</p>
+  <label class="tg">Ini suara saya sendiri, atau pemiliknya sudah memberi izin <input type="checkbox" id="cConsent"></label>
+  <p class="note" id="readText">Bacalah dengan santai: "Selamat pagi. Hari ini saya ingin mencoba suara baru untuk asisten saya. Saya biasa memulai hari dengan secangkir kopi, membaca berita, lalu menyusun rencana kerja. Kalau cuaca cerah, saya suka berjalan kaki sebentar. Angka satu, dua, tiga, empat, lima. Terima kasih sudah mendengarkan, sampai jumpa lagi."</p>
+  <div class="row"><button class="btn ghost" id="recBtn" type="button" disabled>● Mulai rekam</button><button class="btn" id="cloneBtn" type="button" disabled>Buat suara</button></div>
+  <p class="note" id="cloneOut" aria-live="polite"></p>
+  <div class="row"><button class="btn ghost" id="voiceDefault" type="button">Pakai suara default NOVA</button></div>
+
   <h3>Aplikasi bawaan</h3>
   <div class="apps" id="appList"></div>
   <h3>Tambah aplikasi sendiri</h3>
-  <p class="note">Nama paket ada di Play Store: buka halaman aplikasinya, lihat bagian <b>id=</b> di alamatnya. Contoh: <b>com.mobile.legends</b>.</p>
-  <label for="cName">Nama yang diucapkan</label><input id="cName" placeholder="mis. mobile legends">
-  <label for="cPkg">Nama paket</label><input id="cPkg" placeholder="mis. com.mobile.legends">
-  <div class="row"><button class="btn ghost" id="addApp">Tambah</button></div>
+  <p class="note">Versi APK otomatis mengenali aplikasi yang terpasang. Tambahan ini untuk nama panggilan lain. Nama paket ada di alamat Play Store setelah <b>id=</b>.</p>
+  <label for="cName">Nama yang diucapkan</label><input type="text" id="cName" placeholder="mis. emel">
+  <label for="cPkg">Nama paket</label><input type="text" id="cPkg" placeholder="mis. com.mobile.legends">
+  <div class="row"><button class="btn ghost" id="addApp" type="button">Tambah</button></div>
   <div class="apps" id="custList" style="margin-top:10px"></div>
-  <div class="row"><button class="btn" id="saveSet">Simpan</button><button class="btn ghost" id="closeSet">Tutup</button></div>
+
+  <h3>Data</h3>
+  <div class="row"><button class="btn ghost" id="clrMem" type="button">Lupakan percakapan</button><button class="btn ghost" id="clrCache" type="button">Hapus cache suara</button></div>
+
+  <div class="row"><button class="btn" id="saveSet" type="button">Simpan</button><button class="btn ghost" id="closeSet" type="button">Tutup</button></div>
+  <p class="credit">NOVA — Your Intelligent Personal Assistant · Dikembangkan oleh Ahmad Muchroni</p>
  </div>
 </div>
 
+<script src="kb.js"></script>
+<script src="voice.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('nova_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('nova_'+k,JSON.stringify(v))}catch(e){}}};
-let cfg=store.get('cfg',{name:'NOVA',user:'Bos'});
+const DEF={name:'NOVA',user:'Bos',url:'',key:'',ai:true,voice:true,cont:false,vol:90,mute:false,kb:true,learn:true,voiceId:'',neural:true,npitch:0.85,eng:'auto',model:'qwen2.5-1.5b-instruct-q4_k_m.gguf'};
+let cfg=Object.assign({},DEF,store.get('cfg',{}));
 let custom=store.get('apps',[]);
+let memory=store.get('mem',[]);
 const NA=window.Android||null;
 let installed=[];
 if(NA){try{installed=JSON.parse(NA.apps())}catch(e){}}
+// ---------- Katalog model offline (open source, GGUF) ----------
+const MODELS=[
+ {file:'qwen2.5-1.5b-instruct-q4_k_m.gguf',name:'Qwen2.5 1.5B Instruct',size:'1,12 GB',note:'Disarankan untuk RAM 6 GB+. Bahasa Indonesia lebih baik.',url:'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf'},
+ {file:'qwen2.5-0.5b-instruct-q4_k_m.gguf',name:'Qwen2.5 0.5B Instruct',size:'0,49 GB',note:'Ringan dan cepat, jawaban lebih sederhana.',url:'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf'},
+];
+let local={files:[],loaded:null,downloading:null};
+function refreshLocal(){if(!NA||!NA.localModels)return;try{local=JSON.parse(NA.localModels())}catch(e){}}
+refreshLocal();
+const hasModel=f=>local.files.some(x=>x.name===f);
+const activeModel=()=>hasModel(cfg.model)?cfg.model:(local.files[0]&&local.files[0].name)||null;
+function engineFor(){
+ const off=NA&&NA.localAsk&&activeModel();
+ if(cfg.eng==='offline')return off?'offline':'none-offline';
+ if(cfg.eng==='online')return backendReady()?'online':'none-online';
+ if(off&&(!backendReady()||!online()))return 'offline';
+ if(off&&cfg.eng==='auto')return 'offline';
+ return backendReady()?'online':'none';
+}
+const appEl=$('#app'),core=$('#core'),stateEl=$('#state'),chipEl=$('#chip');
+
+// ---------- Status visual: idle / listening / thinking / speaking ----------
+const LABEL={idle:'SIAGA',listening:'MENDENGARKAN',thinking:'BERPIKIR',speaking:'BERBICARA'};
+let S='idle';
+function setS(s,text){S=s;appEl.dataset.s=s;chipEl.textContent=LABEL[s];if(text!==undefined)stateEl.textContent=text;
+ else stateEl.textContent=s==='idle'?(wake?`Siaga — panggil "${cfg.name}"`:'Ketuk inti untuk bicara'):s==='listening'?'Silakan bicara…':s==='thinking'?'Memproses perintah…':'Ketuk inti untuk menyela'}
+function setState(t){stateEl.textContent=t}
 
 // ticks on ring
-$('#ticks').innerHTML=Array.from({length:60},(_,i)=>{const a=i*6*Math.PI/180,r1=118,r2=i%5?124:130;return `<line x1="${150+r1*Math.cos(a)}" y1="${150+r1*Math.sin(a)}" x2="${150+r2*Math.cos(a)}" y2="${150+r2*Math.sin(a)}" stroke="#5fe3ff" stroke-opacity="${i%5?.35:.9}" stroke-width="${i%5?1:2}"/>`}).join('');
+$('#ticks').innerHTML=Array.from({length:60},(_,i)=>{const a=i*6*Math.PI/180,r1=118,r2=i%5?124:130;return `<line x1="${150+r1*Math.cos(a)}" y1="${150+r1*Math.sin(a)}" x2="${150+r2*Math.cos(a)}" y2="${150+r2*Math.sin(a)}" stroke="#4fd8ff" stroke-opacity="${i%5?.35:.9}" stroke-width="${i%5?1:2}"/>`}).join('');
 
-// ---- Daftar aplikasi: web = tautan https yang dibuka aplikasinya, sch = skema khusus
+// sound wave
+const BARS=23;$('#wave').innerHTML='<b></b>'.repeat(BARS);
+const bars=[...document.querySelectorAll('#wave b')];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tick=0;
+function waveLoop(){tick++;
+ bars.forEach((b,i)=>{let h=6;const c=Math.abs(i-(BARS-1)/2)/(BARS/2);
+  if(S==='speaking')h=6+(1-c)*30*Math.abs(Math.sin(tick*.21+i*.9)*Math.cos(tick*.07+i));
+  else if(S==='listening')h=6+(1-c)*18*Math.abs(Math.sin(tick*.12+i*.6));
+  else if(S==='thinking'){const k=(tick*.35)%BARS;h=6+Math.max(0,14-Math.abs(i-k)*5)}
+  else h=5+2*Math.abs(Math.sin(tick*.03+i*.5));
+  b.style.height=h.toFixed(1)+'px'});
+ if(!reduce)requestAnimationFrame(waveLoop)}
+waveLoop();
+
+// ---------- Daftar aplikasi ----------
 const APPS=[
  {n:'WhatsApp',a:['whatsapp','wa','whats app','wasap'],p:'com.whatsapp',sch:'whatsapp://send'},
  {n:'YouTube',a:['youtube','yutub','you tube'],p:'com.google.android.youtube',web:'www.youtube.com/'},
@@ -178,35 +317,140 @@ function appUrl(app){
 }
 const allApps=()=>[...custom.map(c=>({n:c.n,a:[c.n.toLowerCase()],p:c.p})),...APPS,...installed.map(x=>({n:x.n,a:[x.n.toLowerCase()],p:x.p}))];
 function findApp(q){q=q.replace(/\b(aplikasi|app|apk|dong|ya|sekarang|tolong|please|nya)\b/g,' ').replace(/\s+/g,' ').trim();
- let best=null,bl=0;for(const app of allApps())for(const al of app.a){if((q===al||q.includes(al))&&al.length>bl){best=app;bl=al.length}}return best}
+ let best=null,bl=0;for(const app of allApps())for(const al of app.a){if(al.length<2&&q!==al)continue;if((q===al||(` ${q} `).includes(` ${al} `))&&al.length>bl){best=app;bl=al.length}}return best}
 
-// ---- Suara
-let voice=null,speaking=false;
+// ---------- Jaringan ----------
+const online=()=>NA?NA.online():navigator.onLine;
+function updNet(){$('#net').classList.toggle('show',!online())}
+window.addEventListener('online',updNet);window.addEventListener('offline',updNet);setInterval(updNet,8000);updNet();
+const base=()=>cfg.url.trim().replace(/\/+$/,'');
+const backendReady=()=>/^https:\/\//.test(base());
+let rq=0;const pending={};
+function post(path,body,timeout){
+ return new Promise(resolve=>{
+  if(!backendReady()){resolve({status:0,error:'nourl'});return}
+  if(!online()){resolve({status:0,error:'offline'});return}
+  if(NA){const id='r'+(++rq);pending[id]=resolve;NA.post(id,base()+path,body==null?null:JSON.stringify(body),cfg.key,timeout||35000);return}
+  const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),timeout||35000);
+  fetch(base()+path,{method:body==null?'GET':'POST',headers:{'Content-Type':'application/json','X-Nova-Key':cfg.key},body:body==null?undefined:JSON.stringify(body),signal:ctrl.signal})
+   .then(async r=>resolve({status:r.status,body:await r.text()})).catch(e=>resolve({status:0,error:e.name==='AbortError'?'timeout':'network'})).finally(()=>clearTimeout(t));
+ })}
+function errText(r){
+ if(r.error==='offline')return 'Koneksi internet terputus.';
+ if(r.error==='timeout')return 'Server tidak merespons tepat waktu.';
+ if(r.error==='nourl')return 'Alamat backend belum diatur di Pengaturan.';
+ if(r.error)return 'Tidak dapat menghubungi server.';
+ try{return JSON.parse(r.body).error.message}catch(e){return 'Server mengalami gangguan ('+r.status+').'}}
+
+// ---------- Suara ----------
+let voice=null,speaking=false,voiceWarned=false,afterSpeak=null,lastSpoken='';
 function pickVoice(){const v=speechSynthesis.getVoices();voice=v.find(x=>/id[-_]ID/i.test(x.lang))||v.find(x=>/^id/i.test(x.lang))||null}
 if(!NA&&'speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function say(t,done){
- if(NA){core.classList.add('speak');speaking=true;NA.speak(t.replace(/<[^>]+>/g,''));done&&done();return}
- if(!('speechSynthesis' in window)){done&&done();return}
- speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));
- u.lang='id-ID';if(voice)u.voice=voice;u.rate=1.05;u.pitch=.9;
- core.classList.add('speak');u.onend=u.onerror=()=>{core.classList.remove('speak');done&&done()};speechSynthesis.speak(u);
+let webAudio=null;
+function stopSpeaking(){
+ speaking=false;afterSpeak=null;
+ if(NA)NA.stopSpeak();else{try{speechSynthesis.cancel()}catch(e){} if(webAudio){webAudio.pause();webAudio=null}}
+ if(S==='speaking')setS('idle');
 }
+function speakEnded(){speaking=false;if(S==='speaking')setS('idle');const f=afterSpeak;afterSpeak=null;
+ if(f)f();else if(wake&&NA&&!listening)setTimeout(()=>nativeListen('wake'),400)}
+const NV=window.NovaVoice;
+const NEURAL_URL='https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-id_ID-news_tts-medium.tar.bz2',NEURAL_FILE='vits-piper-id_ID-news_tts-medium.tar.bz2';
+let neuralOk=false,neuralBusy=false;
+function neuralRefresh(){if(!NA||!NA.neuralStatus){neuralOk=false;return null}try{const o=JSON.parse(NA.neuralStatus());neuralOk=!!o.installed;return o}catch(e){return null}}
+neuralRefresh();
+function deviceSpeak(t){
+ if(NA&&cfg.neural&&neuralOk){if(NA.neuralPitch)NA.neuralPitch(+cfg.npitch||1);NA.neuralSpeak(JSON.stringify(NV.segments(t,cfg.learn?NV.style():null)));return}
+ if(NA){if(NA.speakNatural)NA.speakNatural(JSON.stringify(NV.segments(t,cfg.learn?NV.style():null)));else NA.speak(NV.normalize(t));return}
+ if(!('speechSynthesis' in window)){speakEnded();return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(NV.normalize(t));u.lang='id-ID';if(voice)u.voice=voice;u.rate=1;u.pitch=.85;u.volume=cfg.vol/100;
+ u.onstart=()=>setS('speaking');u.onend=u.onerror=speakEnded;speechSynthesis.speak(u)}
+function say(t,then){
+ t=String(t).replace(/<[^>]+>/g,'');lastSpoken=t;
+ if(cfg.mute){if(then)setTimeout(then,300);return}
+ speaking=true;afterSpeak=then||null;
+ const premium=cfg.voice&&backendReady()&&online();
+ if(premium){
+  if(NA){NA.voice(base(),cfg.key,NV.normalize(t));return}
+  webTts(t);return}
+ deviceSpeak(t)}
+function webTts(t){
+ fetch(base()+'/tts',{method:'POST',headers:{'Content-Type':'application/json','X-Nova-Key':cfg.key},body:JSON.stringify({text:t})})
+  .then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{if(!speaking)return;webAudio=new Audio(URL.createObjectURL(b));webAudio.volume=cfg.vol/100;webAudio.onplay=()=>setS('speaking');webAudio.onended=speakEnded;webAudio.play().catch(()=>deviceSpeak(t))})
+  .catch(()=>deviceSpeak(t))}
 
-// ---- Log
+// ---------- Log percakapan ----------
 const log=$('#log');
-function add(who,html,link){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=html;
+function add(who,html,link,cls){const d=document.createElement('div');d.className='msg '+who+(cls?' '+cls:'');d.innerHTML=html;
  if(link){const a=document.createElement('a');a.className='go';a.href=link.url;a.textContent='Buka '+link.label+' ▸';a.rel='noopener';d.appendChild(document.createElement('br'));d.appendChild(a)}
- log.appendChild(d);log.scrollTop=log.scrollHeight;while(log.children.length>40)log.firstChild.remove()}
+ log.appendChild(d);log.scrollTop=log.scrollHeight;while(log.children.length>60)log.firstChild.remove();return d}
 function reply(text,link,auto){add('ai',esc(text),link);say(text);if(link&&auto!==false){setTimeout(()=>{try{NA?NA.openUrl(link.url):(location.href=link.url)}catch(e){}},650)}}
-function openApp(app,U){if(NA){add('ai',esc(`Membuka ${app.n}, ${U}.`));say(`Membuka ${app.n}, ${U}.`);setTimeout(()=>{if(!NA.openPackage(app.p))NA.openUrl(appUrl(app))},500);return}reply(`Membuka ${app.n}, ${U}.`,{url:appUrl(app),label:app.n})}
+function openApp(app,U){const t=`Membuka ${app.n}, ${U}.`;if(NA){add('ai',esc(t));say(t);setTimeout(()=>{if(!NA.openPackage(app.p))NA.openUrl(appUrl(app))},500);return}reply(t,{url:appUrl(app),label:app.n})}
 
-// ---- Otak perintah
+// ---------- Otak AI ----------
+function remember(role,content){memory.push({role,content:String(content).slice(0,1500)});memory=memory.slice(-16);store.set('mem',memory)}
+function deviceContext(){const d=new Date();return `${d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}, pukul ${d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}`}
+let aiBusy=0;
+const KB=window.KB;
+const RULES_KB='Jika ada REFERENSI, utamakan isinya dan sebutkan nama dokumennya secara singkat. Jika referensi tidak memuat jawabannya, katakan terus terang. Untuk soal agama Islam: jangan mengarang ayat, hadis, atau hukum; kutip hanya yang ada di referensi beserta sumbernya, dan sarankan bertanya kepada ustadz atau ulama untuk fatwa. Untuk hitungan, tunjukkan langkah singkat dan periksa ulang hasilnya.';
+function refsFor(q,limit,k){if(!cfg.kb||!KB)return {hits:[],text:''};const hits=KB.search(q,k);let text='',used=[];
+ for(const h of hits){const piece=`[${used.length+1}] (${h.name}) ${h.text}`;if(text.length+piece.length>limit)break;text+=piece+'\n\n';used.push(h)}
+ return {hits:used,text:text.trim()}}
+const srcTag=h=>h.length?'<span class="src">Sumber: '+esc([...new Set(h.map(x=>x.name))].join(', '))+'</span>':'';
+const SPOKEN='Bicaralah seperti percakapan nyata: kalimat pendek dan mengalir, variasikan pembuka (misalnya baik, tentu, nah, jadi) tanpa mengulang formula yang sama, dan hindari gaya membaca dokumen.';
+const styleHint=()=>cfg.learn?NV.promptHint():'';
+const SYS_LOCAL=()=>`Anda adalah ${cfg.name}, asisten AI pribadi yang tenang, cerdas, dan sopan. Selalu jawab dalam Bahasa Indonesia yang baik dan natural. ${SPOKEN} ${styleHint()} Panggil pengguna "${cfg.user}". Jawab singkat dan langsung (1-4 kalimat), tanpa markdown, daftar, atau emoji, karena jawaban akan diucapkan. Jika tidak tahu atau informasinya mungkin sudah berubah, katakan terus terang. ${RULES_KB} Waktu sekarang: ${deviceContext()}.`;
+function localPrompt(q,refs){
+ const hist=memory.slice(-7,-1).map(m=>(m.role==='user'?'Pengguna: ':cfg.name+': ')+m.content.slice(0,400)).join('\n');
+ return (refs?'REFERENSI dari dokumen pengguna:\n'+refs+'\n\n':'')+(hist?'Percakapan sebelumnya:\n'+hist+'\n\n':'')+(refs||hist?'Pertanyaan sekarang: ':'')+q}
+let lq=0;const lpending={};
+function localAsk(q,refs){return new Promise(res=>{const id='l'+(++lq);lpending[id]=res;NA.localAsk(id,activeModel(),localPrompt(q,refs),SYS_LOCAL(),260)})}
+const clean=t=>String(t||'').replace(/<\|[^|]*\|>/g,'').replace(/[*_#`>]/g,'').replace(/\s+/g,' ').trim();
+async function askAI(q){
+ const U=cfg.user;const eng=cfg.ai?engineFor():'none';
+ if(/^none/.test(eng)){const r=refsFor(q,1200,1);if(r.hits.length){const h=r.hits[0];const t=h.text.length>420?h.text.slice(0,420).replace(/\s\S*$/,'')+'…':h.text;
+   add('ai','<span class="tag">DARI DOKUMEN</span>'+esc(t)+srcTag(r.hits));say(`Menurut ${h.name.replace(/\.[a-z0-9]+$/i,'')}: ${t}`);return}}
+ if(eng==='none'||eng==='none-online'){reply(`Maaf ${U}, saya belum paham. Coba "bisa apa", atau aktifkan otak AI di Pengaturan: unduh model offline gratis, atau isi alamat backend online.`);return}
+ if(eng==='none-offline'){reply(`Model AI offline belum diunduh, ${U}. Buka Pengaturan lalu unduh model Qwen.`);return}
+ if(eng==='offline'){
+  const my=++aiBusy;const first=!NA.modelLoaded(activeModel());
+  setS('thinking',first?'Memuat otak offline… (pertama kali agak lama)':'Berpikir di perangkat…');
+  const bubble=add('ai','<span class="dots" aria-label="Memproses"><i></i><i></i><i></i></span>');
+  const R=refsFor(q,2600,3);
+  if(R.hits.length)setState(`Membaca ${R.hits.length} referensi…`);
+  remember('user',q);
+  const r=await localAsk(q,R.text);
+  if(my!==aiBusy){bubble.remove();return}
+  const txt=clean(r.text);
+  if(r.ok&&txt){bubble.innerHTML='<span class="tag">OFFLINE</span>'+esc(txt)+srcTag(R.hits);remember('assistant',txt);
+   if(!cfg.mute)setS('thinking','Menyiapkan suara…');else setS('idle');
+   say(txt,cfg.cont?()=>setTimeout(()=>{if(!listening&&S!=='speaking')listenOnce()},350):null);return}
+  memory.pop();store.set('mem',memory);
+  const m=/RAM|memory|load/i.test(r.text)?'Model gagal dimuat. Kemungkinan RAM HP tidak cukup; coba model 0.5B.':'AI offline gagal menjawab ('+r.text+').';
+  bubble.classList.add('err');bubble.innerHTML='<span class="tag">GANGGUAN</span>'+esc(m);setS('idle');say('Maaf '+U+', '+m.charAt(0).toLowerCase()+m.slice(1));return}
+ if(!online()){reply(`Koneksi internet sedang terputus, ${U}. Unduh model offline di Pengaturan agar saya tetap bisa bercakap tanpa internet.`);return}
+ const my=++aiBusy;
+ setS('thinking');
+ const bubble=add('ai','<span class="dots" aria-label="Memproses"><i></i><i></i><i></i></span>');
+ remember('user',q);
+ const R=refsFor(q,6000,5);
+ const r=await post('/chat',{messages:memory,name:cfg.name,user:U,context:deviceContext(),knowledge:R.text,rules:((R.text?RULES_KB+' ':'')+SPOKEN+' '+styleHint()).slice(0,800)},40000);
+ if(my!==aiBusy){bubble.remove();return}
+ if(r.status===200){let txt='';try{txt=JSON.parse(r.body).reply}catch(e){}
+  if(txt){bubble.innerHTML=esc(txt)+srcTag(R.hits);remember('assistant',txt);
+   say(txt,cfg.cont?()=>setTimeout(()=>{if(!listening&&S!=='speaking')listenOnce()},350):null);
+   if(S==='thinking')setS(cfg.mute?'idle':'thinking','Menyiapkan suara…');
+   if(cfg.mute)setS('idle');return}}
+ memory.pop();store.set('mem',memory);
+ const m=errText(r);bubble.classList.add('err');bubble.innerHTML='<span class="tag">GANGGUAN</span>'+esc(m);
+ setS('idle');say(`Maaf ${U}, ${m.charAt(0).toLowerCase()+m.slice(1)}`)}
+
+// ---------- Perintah lokal (cepat & offline) ----------
 const sapa=()=>{const h=new Date().getHours();return h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam'};
 const JOKES=['Kenapa programmer suka gelap? Karena cahaya menarik bug.','Saya mau jadi kalkulator, tapi takut dihitung-hitung jasanya.','Baterai saya tidak pernah lelah. Yang lelah biasanya sinyal.','Kenapa awan jarang bertengkar? Karena kalau marah langsung hujan, lalu reda sendiri.'];
 const nums={nol:0,satu:1,dua:2,tiga:3,empat:4,lima:5,enam:6,tujuh:7,delapan:8,sembilan:9,sepuluh:10,sebelas:11,seratus:100,seribu:1000};
 function calc(e){e=e.replace(/\b(dikali|kali|x)\b/g,'*').replace(/\b(dibagi|bagi)\b/g,'/').replace(/\b(tambah|ditambah|plus)\b/g,'+').replace(/\b(kurang|dikurangi|minus)\b/g,'-').replace(/,/g,'.').replace(/\b[a-z]+\b/g,w=>w in nums?nums[w]:'');
- e=e.replace(/[^0-9+\-*/(). ]/g,'');if(!/\d/.test(e))return null;try{const r=Function('"use strict";return('+e+')')();return Number.isFinite(r)?Math.round(r*1e6)/1e6:null}catch(x){return null}}
-
+ e=e.replace(/[^0-9+\-*/(). ]/g,'');if(!/\d/.test(e)||!/[+\-*/]/.test(e))return null;try{const r=Function('"use strict";return('+e+')')();return Number.isFinite(r)?Math.round(r*1e6)/1e6:null}catch(x){return null}}
 function sysCmd(t){
  const U=cfg.user,ok=(msg,fail)=>r=>reply(r?msg:fail||`Maaf ${U}, perintah itu tidak didukung di HP ini.`);
  let m;
@@ -228,13 +472,21 @@ async function handle(raw){
  const nm=cfg.name.toLowerCase();t=t.replace(new RegExp('^(hai |hei |halo |ok |oke )?'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[, ]*'),'').trim();
  const U=cfg.user;let m;
  if(!t){reply(`Ya, ${U}? Ada yang bisa saya bantu?`);return}
+ if(/^(diam|stop|berhenti|cukup|sudah|hentikan)$/.test(t)){stopSpeaking();add('ai',esc('Baik.'));return}
+ if(/^(ulangi|apa tadi|ulang)$/.test(t)&&lastSpoken){reply(lastSpoken);return}
+ if(/^(bisukan|mute|diam saja)( suara)?$/.test(t)){setMute(true);add('ai',esc('Suara dibisukan. Jawaban tetap saya tampilkan sebagai teks.'));return}
+ if(/^(nyalakan|aktifkan|hidupkan) suara$|^unmute$/.test(t)){setMute(false);reply('Suara kembali aktif.');return}
+ if(m=t.match(/^(?:volume|suara)\s+(\d{1,3})(?:\s*persen)?$/)){cfg.vol=Math.min(100,+m[1]);applyVol();store.set('cfg',cfg);reply(`Volume ${cfg.vol} persen.`);return}
+ if(/^(lupakan|reset) (percakapan|obrolan)/.test(t)){memory=[];store.set('mem',memory);reply('Percakapan sebelumnya sudah saya lupakan.');return}
+ if(m=raw.trim().match(/^(?:tolong\s+)?(?:ingat(?:lah|kan)?|catat(?:lah)?|simpan)\s+(?:bahwa\s+|ini\s*:?\s*)?(.{6,})$/i)){KB.addNote(m[1].replace(/[.!]+$/,'')+'.');reply(`Baik, ${U}. Sudah saya catat dan akan saya ingat.`);renderKb();return}
+ if(/^(berapa banyak |apa saja )?(pengetahuan|dokumen)( kamu| mu)?( apa saja)?$/.test(t)){const st=KB.stats();reply(st.docs?`Saya menyimpan ${st.docs} dokumen dengan ${st.chunks} bagian pengetahuan.`:'Belum ada dokumen. Unggah lewat Pengaturan, bagian Pengetahuan.');return}
  if(NA){const sys=sysCmd(t);if(sys){sys();return}}
  if(m=t.match(/^(?:tolong |coba |bisa )?(?:buka|bukain|bukakan|jalankan|nyalakan|open|launch)\s+(.+)/)){
   const app=findApp(m[1]);
   if(!app&&NA){const sys=sysCmd(m[1]);if(sys){sys();return}}
   if(/kamera|camera|setting|pengaturan|kalkulator|senter|alarm/.test(m[1])&&!app){reply(`Maaf ${U}, versi web belum boleh membuka ${m[1]} karena dibatasi Android. Versi aplikasi asli bisa.`);return}
-  if(!app){reply(`Aplikasi "${m[1]}" belum saya kenal, ${U}. ${NA?'Pastikan aplikasinya terpasang, atau':''} Tambahkan lewat Pengaturan dengan nama paketnya.`);return}
-  openApp(app,U);return}
+  if(app){openApp(app,U);return}
+  if(!/^(lagi|dulu)$/.test(m[1])){reply(`Aplikasi "${m[1]}" belum saya temukan di HP ini, ${U}. ${NA?'Pastikan aplikasinya terpasang, atau':''} tambahkan nama panggilannya di Pengaturan.`);return}}
  if(m=t.match(/^(?:putar|putarkan|setel|play|mainkan)\s+(?:lagu\s+)?(.+?)(?:\s+di\s+(youtube|spotify))?$/)){
   const q=encodeURIComponent(m[1]);
   if(m[2]==='spotify'){reply(`Mencari ${m[1]} di Spotify.`,{url:'intent://open.spotify.com/search/'+q+'#Intent;scheme=https;package=com.spotify.music;S.browser_fallback_url='+encodeURIComponent('https://open.spotify.com/search/'+q)+';end',label:'Spotify'});return}
@@ -248,80 +500,170 @@ async function handle(raw){
   reply(`Membuka chat WhatsApp ke ${n}.`,{url:'https://wa.me/'+n+(m[2]?'?text='+encodeURIComponent(m[2]):''),label:'WhatsApp'});return}
  if(m=t.match(/^(?:cari|cariin|carikan|search|googling|google)\s+(.+)/)){
   reply(`Mencari ${m[1]}.`,{url:'https://www.google.com/search?q='+encodeURIComponent(m[1]),label:'Google'});return}
- if(/cuaca|hujan/.test(t)){reply(`Saya cek prakiraan cuaca untuk ${U}.`,{url:'https://www.google.com/search?q='+encodeURIComponent('cuaca hari ini'),label:'Cuaca'});return}
- if(/jam berapa|pukul berapa|\bjam\b$/.test(t)){const d=new Date();reply(`Sekarang pukul ${d.getHours()} lewat ${d.getMinutes()} menit, ${U}.`);return}
- if(/tanggal|hari apa|hari ini/.test(t)){reply(`Hari ini ${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}.`);return}
- if(/baterai|batre|batrai/.test(t)){if(navigator.getBattery){const b=await navigator.getBattery();reply(`Baterai ${Math.round(b.level*100)} persen${b.charging?', sedang diisi':''}.`)}else reply('Maaf, browser ini tidak memberi info baterai.');return}
+ if(/^(cuaca|cuaca hari ini|apakah (akan )?hujan( hari ini)?)$/.test(t)){reply(`Saya buka prakiraan cuaca untuk ${U}.`,{url:'https://www.google.com/search?q='+encodeURIComponent('cuaca hari ini'),label:'Cuaca'});return}
+ if(/^(sekarang )?(jam|pukul) berapa( sekarang)?$|^jam$/.test(t)){const d=new Date();reply(`Sekarang pukul ${d.getHours()} lewat ${d.getMinutes()} menit, ${U}.`);return}
+ if(/^((hari ini )?tanggal berapa|hari apa( ini| sekarang)?|sekarang hari apa)( hari ini)?$/.test(t)){reply(`Hari ini ${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}.`);return}
+ if(/^(cek |berapa )?(baterai|batre|batrai)/.test(t)){if(navigator.getBattery){const b=await navigator.getBattery();reply(`Baterai ${Math.round(b.level*100)} persen${b.charging?', sedang diisi':''}.`)}else reply('Maaf, info baterai tidak tersedia.');return}
  if(m=t.match(/^(?:hitung|berapa)\s+(.+)/)){const r=calc(m[1]);if(r!==null){reply(`Hasilnya ${String(r).replace('.',',')}.`);return}}
- if(/lelucon|lucu|jokes?|candaan/.test(t)){reply(JOKES[Math.floor(Math.random()*JOKES.length)]);return}
- if(/siapa (kamu|anda|namamu)|nama kamu/.test(t)){reply(`Saya ${cfg.name}, asisten pribadi ${U}. Saya bisa membuka aplikasi, mencari, memutar musik, dan lainnya.`);return}
- if(/terima ?kasih|makasih|thanks/.test(t)){reply(`Sama-sama, ${U}. Senang membantu.`);return}
- if(/^(halo|hai|hei|hi|pagi|siang|sore|malam|assalamualaikum)/.test(t)){reply(/assalam/.test(t)?`Waalaikumsalam, ${U}.`:`${sapa()}, ${U}. Siap melayani.`);return}
- if(/bisa apa|perintah|bantuan|help/.test(t)){reply((NA?'Coba: nyalakan senter, buka kamera, alarm jam 5 pagi, timer 10 menit, ':'Coba: ')+'buka WhatsApp, putar lagu santai, cari resep nasi goreng, arahkan ke Pantai Kuta, jam berapa, hitung 25 kali 4, atau WA ke 0812 3456 7890 bilang halo.');return}
- const app=findApp(t);if(app){openApp(app,U);return}
- reply(`Maaf ${U}, saya belum paham. Coba bilang "buka YouTube" atau "bisa apa".`);
+ if(/^(ceritakan |beri |kasih )?(lelucon|jokes?|candaan)/.test(t)){reply(JOKES[Math.floor(Math.random()*JOKES.length)]);return}
+ if(/^(siapa (kamu|anda|namamu)|nama kamu siapa)$/.test(t)){reply(`Saya ${cfg.name}, asisten pribadi ${U}. Saya bisa membuka aplikasi, mengatur alarm, mencari informasi, dan bercakap-cakap.`);return}
+ if(/^(terima ?kasih|makasih|thanks)/.test(t)){reply(`Sama-sama, ${U}. Senang dapat membantu.`);return}
+ if(/^(halo|hai|hei|hi|pagi|siang|sore|malam|selamat (pagi|siang|sore|malam)|assalamualaikum)$/.test(t)){reply(/assalam/.test(t)?`Waalaikumsalam, ${U}. Saya siap membantu.`:`${sapa()}, ${U}. Saya ${cfg.name}. Sistem siap dan saya siap membantu Anda.`);return}
+ if(/^(bisa apa|kamu bisa apa|perintah|bantuan|help)$/.test(t)){reply((NA?'Coba: nyalakan senter, buka kamera, alarm jam 5 pagi, timer 10 menit, ':'Coba: ')+'buka WhatsApp, putar lagu santai, cari resep nasi goreng, arahkan ke Pantai Kuta, jam berapa, hitung 25 kali 4.'+(/^none/.test(engineFor())?'':' Anda juga bisa bertanya apa saja.'));return}
+ const app=findApp(t);if(app&&t.split(' ').length<=3){openApp(app,U);return}
+ await askAI(raw.trim());
 }
+function run(text,durMs){add('me',esc(text));if(cfg.learn)NV.learn(text,durMs||0);return handle(text).then(()=>{if(S==='listening')setS('idle')})}
 
-// ---- Pengenalan suara
-const core=$('#core'),stateEl=$('#state'),hint=$('#hint');
+// ---------- Pengenalan suara ----------
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,listening=false,wake=false;
-function setState(s){stateEl.textContent=s}
-function makeRec(cont){const r=new SR();r.lang='id-ID';r.interimResults=true;r.continuous=cont;r.maxAlternatives=1;return r}
-let nmode='tap';
-function nativeListen(mode){nmode=mode;speaking=false;NA.stopSpeak();NA.listen()}
+let rec=null,listening=false,wake=false,nmode='tap',firstPartial=0;
+function nativeListen(mode){nmode=mode;NA.listen()}
 const ERR={1:'Jaringan lambat',2:'Jaringan bermasalah',3:'Gangguan audio',5:'Gangguan',6:'Tidak terdengar apa-apa',7:'Tidak terdengar jelas',8:'Pengenal suara sibuk',9:'Izin mikrofon belum diberikan',nosr:'Pengenal suara Google tidak tersedia di HP ini'};
 window.onNative=(ev,d)=>{
- if(ev==='start'){listening=true;core.classList.add('listen');setState(nmode==='wake'?`Siaga — panggil "${cfg.name}"`:'Mendengarkan…')}
- else if(ev==='partial'){if(nmode==='tap')setState('“'+d+'”')}
- else if(ev==='result'){if(nmode==='wake'&&!d.toLowerCase().includes(cfg.name.toLowerCase()))return;add('me',esc(d));handle(d).then(()=>{if(!wake)setState('Siap melayani')})}
- else if(ev==='error'){if(nmode==='tap'||!/^[67]$/.test(d))setState(ERR[d]||'Gangguan: '+d);if(d==='9'||d==='nosr'){wake=false;updWake()}}
- else if(ev==='end'){listening=false;core.classList.remove('listen');if(wake&&!speaking)setTimeout(()=>{if(wake&&!listening&&!speaking)nativeListen('wake')},500)}
- else if(ev==='speakEnd'){speaking=false;core.classList.remove('speak');if(wake&&!listening)setTimeout(()=>nativeListen('wake'),400)}
+ if(ev==='http'){let o;try{o=JSON.parse(d)}catch(e){return}const f=pending[o.id];if(f){delete pending[o.id];f(o)}return}
+ if(ev==='llm'){let o;try{o=JSON.parse(d)}catch(e){return}const f=lpending[o.id];if(f){delete lpending[o.id];f(o)}return}
+ if(ev==='dl'){let o;try{o=JSON.parse(d)}catch(e){return}onDl(o);return}
+ if(ev==='clone'){let o;try{o=JSON.parse(d)}catch(e){return}onClone(o);return}
+ if(ev==='neuralFail'){if(speaking){if(!voiceWarned){voiceWarned=true;add('ai','<span class="tag">SUARA</span>'+esc('Suara neural gagal ('+d+'). Memakai suara HP.'),null,'err')}neuralOk=false;deviceSpeak(lastSpoken)}return}
+ if(ev==='neuralInstalled'){neuralBusy=false;neuralRefresh();renderNeural();const o=$('#dlOut');if(o){o.className='note ok';o.textContent='Suara neural terpasang.'}if(cfg.neural)reply(`Ini suara neural offline saya, ${cfg.user}. Bagaimana kedengarannya?`);return}
+ if(ev==='neuralError'){neuralBusy=false;renderNeural();const o=$('#dlOut');if(o){o.className='note bad';o.textContent='Gagal memasang suara neural: '+d}return}
+ if(ev==='speakStart'){if(speaking)setS('speaking');return}
+ if(ev==='speakEnd'){speakEnded();return}
+ if(ev==='voiceFail'){if(!speaking)return;if(!voiceWarned){voiceWarned=true;add('ai','<span class="tag">SUARA</span>'+esc('Suara premium tidak tersedia ('+d+'). Memakai suara HP sementara.'),null,'err')}deviceSpeak(lastSpoken);return}
+ if(ev==='start'){listening=true;firstPartial=0;if(nmode==='tap')setS('listening');else setS('idle',`Siaga — panggil "${cfg.name}"`);return}
+ if(ev==='partial'){if(!firstPartial)firstPartial=Date.now();if(nmode==='tap')setState('“'+d+'”');return}
+ if(ev==='result'){if(nmode==='wake'&&!d.toLowerCase().includes(cfg.name.toLowerCase()))return;run(d,firstPartial?Date.now()-firstPartial+300:0);return}
+ if(ev==='error'){if(nmode==='tap'||!/^[67]$/.test(d)){setS('idle',ERR[d]||'Gangguan: '+d)}if(d==='9'||d==='nosr'){wake=false;updWake()}return}
+ if(ev==='end'){listening=false;if(S==='listening')setS('idle');if(wake&&!speaking&&S!=='thinking')setTimeout(()=>{if(wake&&!listening&&!speaking&&S!=='thinking')nativeListen('wake')},500)}
 };
 function listenOnce(){
- if(NA){if(listening&&nmode==='tap'){NA.stopListen();return}if(listening)NA.stopListen();setTimeout(()=>nativeListen('tap'),listening?250:0);return}
- if(!SR){add('ai','Browser ini belum mendukung input suara. Pakai Google Chrome di Android, atau ketik perintah di bawah.');return}
+ if(speaking){stopSpeaking()}                         // interupsi saat NOVA berbicara
+ if(NA){if(listening&&nmode==='tap'){NA.stopListen();return}if(listening)NA.stopListen();setTimeout(()=>nativeListen('tap'),listening?250:60);return}
+ if(!SR){add('ai','Browser ini belum mendukung input suara. Ketik perintah di bawah.');return}
  if(listening){rec&&rec.stop();return}
- speechSynthesis&&speechSynthesis.cancel();
- rec=makeRec(false);let final='';
- rec.onstart=()=>{listening=true;core.classList.add('listen');setState('Mendengarkan…')};
+ rec=new SR();rec.lang='id-ID';rec.interimResults=true;rec.continuous=false;let final='';
+ rec.onstart=()=>{listening=true;setS('listening')};
  rec.onresult=e=>{let s='';for(const r of e.results){s+=r[0].transcript;if(r.isFinal)final=s}setState('“'+s+'”')};
- rec.onerror=e=>{setState(e.error==='not-allowed'?'Izin mikrofon ditolak':e.error==='no-speech'?'Tidak terdengar apa-apa':'Gangguan: '+e.error)};
- rec.onend=()=>{listening=false;core.classList.remove('listen');if(final){add('me',esc(final));setState('Memproses');handle(final).then(()=>setState('Siap melayani'))}else if(stateEl.textContent==='Mendengarkan…')setState('Siap melayani');if(wake)startWake()};
- if(wake)stopWake(true);
+ rec.onerror=e=>setS('idle',e.error==='not-allowed'?'Izin mikrofon ditolak':e.error==='no-speech'?'Tidak terdengar apa-apa':'Gangguan: '+e.error);
+ rec.onend=()=>{listening=false;if(final)run(final);else if(S==='listening')setS('idle')};
  try{rec.start()}catch(e){}
 }
-let wrec=null;
-function startWake(){if(NA){if(wake&&!listening)nativeListen('wake');return}if(!SR||!wake||listening)return;wrec=makeRec(true);
- wrec.onresult=e=>{const r=e.results[e.results.length-1];if(!r.isFinal)return;const s=r[0].transcript.trim();
-  if(s.toLowerCase().includes(cfg.name.toLowerCase())){add('me',esc(s));handle(s)}};
- wrec.onend=()=>{if(wake&&!listening)setTimeout(startWake,300)};
- wrec.onerror=e=>{if(e.error==='not-allowed'){wake=false;updWake();setState('Izin mikrofon ditolak')}};
- try{wrec.start();setState(`Siaga — panggil "${cfg.name}"`)}catch(e){}}
-function stopWake(temp){if(NA&&!temp){NA.stopListen()}if(wrec){wrec.onend=null;try{wrec.stop()}catch(e){}wrec=null}if(!temp)setState('Siap melayani')}
-function updWake(){$('#wakeBtn').classList.toggle('on',wake);$('#wakeBtn').setAttribute('aria-pressed',wake);hint.textContent=wake?`Ucapkan "${cfg.name}, buka YouTube"`:'Ketuk inti untuk bicara'}
-$('#wakeBtn').onclick=()=>{wake=!wake;updWake();wake?startWake():stopWake()};
+function updWake(){$('#wakeBtn').classList.toggle('on',wake);$('#wakeBtn').setAttribute('aria-pressed',wake);if(S==='idle')setS('idle')}
+$('#wakeBtn').onclick=()=>{if(!NA){add('ai','Mode siaga tersedia di versi APK.');return}wake=!wake;updWake();if(wake){if(!listening&&!speaking)nativeListen('wake')}else NA.stopListen()};
 core.onclick=listenOnce;
 
-$('#bar').onsubmit=e=>{e.preventDefault();const v=$('#txt').value.trim();if(!v)return;$('#txt').value='';add('me',esc(v));handle(v)};
-const CH=NA?['Buka WhatsApp','Nyalakan senter','Buka kamera','Alarm jam 5 pagi','Putar lagu santai','Bisa apa']:['Buka WhatsApp','Putar lagu santai','Jam berapa','Cuaca','Buka YouTube','Bisa apa'];
-$('#chips').innerHTML=CH.map(c=>`<button type="button">${c}</button>`).join('');
-$('#chips').onclick=e=>{if(e.target.tagName==='BUTTON'){const v=e.target.textContent;add('me',esc(v));handle(v)}};
+// ---------- Mute & volume ----------
+const ICON_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>';
+const ICON_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function applyVol(){if(NA)NA.setVolume(cfg.mute?0:cfg.vol/100);if(webAudio)webAudio.volume=cfg.vol/100}
+function setMute(v){cfg.mute=v;store.set('cfg',cfg);if(v&&speaking)stopSpeaking();$('#muteBtn').innerHTML=v?ICON_OFF:ICON_ON;$('#muteBtn').classList.toggle('on',v);$('#muteBtn').setAttribute('aria-pressed',v);$('#muteBtn').setAttribute('aria-label',v?'Aktifkan suara':'Bisukan suara');applyVol()}
+$('#muteBtn').onclick=()=>setMute(!cfg.mute);
 
-// ---- Pengaturan
-function renderBrand(){$('#bName').firstChild.nodeValue=cfg.name;core.setAttribute('aria-label','Ketuk untuk bicara dengan '+cfg.name);document.title=cfg.name+' Asisten'}
-function renderCust(){$('#custList').innerHTML=custom.map((c,i)=>`<span>${esc(c.n)} · ${esc(c.p)}<button data-i="${i}" aria-label="Hapus">✕</button></span>`).join('')||'<span>Belum ada</span>'}
+$('#bar').onsubmit=e=>{e.preventDefault();const v=$('#txt').value.trim();if(!v)return;$('#txt').value='';if(speaking)stopSpeaking();run(v)};
+function renderChips(){const CH=NA?['Buka WhatsApp','Nyalakan senter','Alarm jam 5 pagi','Putar lagu santai','Bisa apa']:['Buka WhatsApp','Putar lagu santai','Jam berapa','Bisa apa'];
+ if(cfg.ai&&engineFor()!=='none'&&!/^none/.test(engineFor()))CH.splice(1,0,'Beri saya motivasi singkat');
+ $('#chips').innerHTML=CH.map(c=>`<button type="button">${esc(c)}</button>`).join('')}
+$('#chips').onclick=e=>{if(e.target.tagName==='BUTTON'){if(speaking)stopSpeaking();run(e.target.textContent)}};
+
+// ---------- Pengaturan ----------
+function renderBrand(){$('#bName').firstChild.nodeValue=cfg.name;core.setAttribute('aria-label','Ketuk untuk bicara dengan '+cfg.name);document.title=cfg.name}
+function renderCust(){$('#custList').innerHTML=custom.map((c,i)=>`<span>${esc(c.n)} · ${esc(c.p)}<button type="button" data-i="${i}" aria-label="Hapus">✕</button></span>`).join('')||'<span>Belum ada</span>'}
 $('#appList').innerHTML=APPS.map(a=>`<span>${esc(a.n)}</span>`).join('');
-$('#setBtn').onclick=()=>{$('#sName').value=cfg.name;$('#sUser').value=cfg.user;renderCust();$('#sheet').classList.add('open')};
+const fmt=b=>b>=1e9?(b/1e9).toFixed(2).replace('.',',')+' GB':(b/1e6).toFixed(0)+' MB';
+function renderModels(){
+ const box=$('#mdlList');if(!box)return;
+ if(!NA||!NA.localModels){box.innerHTML='<p class="note">AI offline hanya tersedia di versi APK.</p>';return}
+ refreshLocal();
+ box.innerHTML=MODELS.map(m=>{const have=hasModel(m.file),dl=local.downloading===m.file,act=activeModel()===m.file;
+  return `<div class="mdl"><b>${esc(m.name)} · ${esc(m.size)}${act?' · AKTIF':''}</b><p class="note">${esc(m.note)}</p><div class="row">`+
+  (have?`${act?'':`<button class="btn ghost" type="button" data-use="${m.file}">Pakai</button>`}<button class="btn ghost" type="button" data-del="${m.file}">Hapus</button>`:
+   dl?`<button class="btn ghost" type="button" data-cancel="1">Batalkan unduhan</button>`:`<button class="btn" type="button" data-dl="${m.file}">Unduh</button>`)+`</div></div>`}).join('');
+}
+function onDl(o){
+ const bar=$('#dlBar'),fill=$('#dlFill'),out=$('#dlOut');
+ if(o.state==='running'||o.state==='paused'){bar.hidden=false;const p=o.total>0?o.done/o.total*100:0;fill.style.width=p.toFixed(1)+'%';
+  out.textContent=(o.state==='paused'?'Menunggu jaringan… ':'Mengunduh… ')+(o.total>0?`${fmt(o.done)} dari ${fmt(o.total)} (${p.toFixed(0)}%)`:fmt(o.done));return}
+ bar.hidden=true;
+ if(o.state==='installing'){neuralBusy=true;out.className='note';out.textContent='Memasang suara neural… (sekitar setengah menit)';renderNeural();return}
+ if(o.state==='done'){out.className='note ok';out.textContent='Model siap. NOVA kini bisa bercakap tanpa internet.';cfg.model=o.name;store.set('cfg',cfg);
+  add('ai',esc('Otak offline terpasang. Saya kini bisa bercakap tanpa internet, '+cfg.user+'.'))}
+ else if(o.state==='cancelled'){out.className='note';out.textContent='Unduhan dibatalkan.'}
+ else{out.className='note bad';out.textContent='Gagal: '+(o.error||'tidak diketahui')+'. Periksa koneksi dan ruang penyimpanan (butuh ±1,5 GB), lalu coba lagi.'}
+ renderModels()}
+$('#mdlList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.dl){const m=MODELS.find(x=>x.file===b.dataset.dl);if(!online()){$('#dlOut').textContent='Butuh internet untuk mengunduh model.';return}
+  NA.downloadModel(m.url,m.file);local.downloading=m.file;$('#dlOut').className='note';$('#dlOut').textContent='Memulai unduhan… Proses tetap berjalan di notifikasi meski layar dimatikan.';renderModels()}
+ else if(b.dataset.cancel){NA.cancelDownload()}
+ else if(b.dataset.use){cfg.model=b.dataset.use;store.set('cfg',cfg);renderModels()}
+ else if(b.dataset.del){NA.deleteModel(b.dataset.del);renderModels();$('#dlOut').textContent='Model dihapus.'}};
+function renderKb(){const box=$('#kbList');if(!box)return;const L=KB.list();const st=KB.stats();
+ box.innerHTML=(L.length?`<p class="note">${st.docs} dokumen · ${st.chunks} bagian · ${(st.chars/1000).toFixed(0)} ribu karakter</p>`:'<p class="note">Belum ada dokumen.</p>')+
+ L.map(d=>`<div class="kbd"><div><b>${esc(d.name)}</b><small>${esc(KB.CATS[d.cat]||d.cat)} · ${d.chunks.length} bagian</small></div><button type="button" data-kbdel="${esc(d.id)}" aria-label="Hapus ${esc(d.name)}">✕</button></div>`).join('')}
+$('#kbList').onclick=e=>{const b=e.target.closest('button[data-kbdel]');if(!b)return;const d=KB.list().find(x=>x.id===b.dataset.kbdel);
+ if(b.dataset.sure){KB.remove(b.dataset.kbdel);renderKb();$('#kbOut').textContent=`${d?d.name:'Dokumen'} dihapus.`}else{b.dataset.sure='1';b.textContent='Hapus?';setTimeout(()=>{delete b.dataset.sure;b.textContent='✕'},3000)}};
+$('#kbFile').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;const out=$('#kbOut');const cat=$('#kbCat').value;let ok=0,fail=[];
+ for(const f of files){try{out.className='note';const d=await KB.addFile(f,cat,m=>out.textContent=m);ok++;out.textContent=`${f.name}: ${d.chunks.length} bagian tersimpan.`}catch(err){fail.push(`${f.name}: ${err.message}`)}renderKb()}
+ out.className='note '+(fail.length?'bad':'ok');out.textContent=(ok?`${ok} dokumen berhasil ditambahkan ke pengetahuan NOVA. `:'')+fail.join(' · ')};
+function renderNeural(){const box=$('#nvBox');if(!box)return;
+ if(!NA||!NA.neuralStatus){box.innerHTML='<p class="note">Hanya tersedia di versi APK.</p>';return}
+ const st=neuralRefresh();const dl=local.downloading===NEURAL_FILE;
+ box.innerHTML=`<div class="mdl"><b>Piper Indonesia · news_tts (medium, 22 kHz)${neuralOk?' · TERPASANG':''}</b><p class="note">${neuralOk?'Ukuran di HP: '+fmt(st.size):neuralBusy?'Sedang dipasang…':'Belum diunduh.'}</p><div class="row">`+
+ (neuralOk?`<button class="btn ghost" type="button" id="nvTest">Coba suara</button><button class="btn ghost" type="button" id="nvDel">Hapus</button>`:
+  neuralBusy?'':dl?`<button class="btn ghost" type="button" data-cancel="1" id="nvCancel">Batalkan unduhan</button>`:`<button class="btn" type="button" id="nvDl">Unduh suara (±67 MB)</button>`)+'</div></div>'}
+$('#nvBox').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='nvDl'){if(!online()){$('#dlOut').textContent='Butuh internet untuk mengunduh suara.';return}NA.downloadModel(NEURAL_URL,NEURAL_FILE);local.downloading=NEURAL_FILE;$('#dlOut').className='note';$('#dlOut').textContent='Mengunduh suara neural…';renderNeural()}
+ else if(b.id==='nvCancel')NA.cancelDownload();
+ else if(b.id==='nvDel'){NA.neuralDelete();neuralRefresh();renderNeural()}
+ else if(b.id==='nvTest'){const keep=cfg.neural,kp=cfg.npitch;cfg.neural=true;cfg.npitch=+$('#sNpitch').value;speaking=true;deviceSpeak('Halo. Saya NOVA, asisten pribadi Anda. Ini suara neural offline saya. Bagaimana kedengarannya?');cfg.neural=keep;cfg.npitch=kp}};
+function renderStyle(){const p=NV.profile();$('#styleOut').textContent=!cfg.learn?'Pembelajaran gaya dimatikan.':!p?'NOVA sedang mempelajari cara Anda berbicara (butuh beberapa percakapan).':
+ `Gaya yang dipelajari: ${p.tone}${p.brief?', suka jawaban singkat':''}${p.wps?`, tempo ±${String(p.wps).replace('.',',')} kata/detik`:''}${p.fav.length?`, kata favorit: ${p.fav.join(', ')}`:''} (${p.samples} contoh).`}
+$('#styleReset').onclick=()=>{NV.reset();renderStyle()};
+let recOn=false,recTimer=0,recMs=0;
+function updRec(){$('#recBtn').disabled=!$('#cConsent').checked||!NA||!NA.recStart;$('#cloneBtn').disabled=!(recMs>=45000&&$('#cConsent').checked&&!recOn)}
+$('#cConsent').onchange=updRec;
+$('#recBtn').onclick=()=>{const out=$('#cloneOut');
+ if(!recOn){if(speaking)stopSpeaking();if(listening&&NA)NA.stopListen();if(!NA.recStart()){out.className='note bad';out.textContent='Tidak bisa merekam. Pastikan izin mikrofon aktif.';return}
+  recOn=true;recMs=0;const t0=Date.now();$('#recBtn').textContent='■ Berhenti';out.className='note';
+  recTimer=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);out.textContent=`Merekam… ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} (disarankan 1–2 menit)`;if(s>=150)$('#recBtn').click()},500)}
+ else{clearInterval(recTimer);recOn=false;recMs=NA.recStop();$('#recBtn').textContent='● Rekam ulang';
+  out.className='note '+(recMs>=45000?'ok':'bad');out.textContent=recMs>=45000?`Rekaman ${Math.round(recMs/1000)} detik siap. Ketuk "Buat suara".`:'Rekaman terlalu pendek, minimal 45 detik.'}
+ updRec()};
+$('#cloneBtn').onclick=()=>{const out=$('#cloneOut');if(!backendReady()){out.className='note bad';out.textContent='Isi alamat backend dulu (bagian AI online).';return}
+ if(!$('#cConsent').checked)return;out.className='note';out.textContent='Mengirim rekaman ke ElevenLabs…';$('#cloneBtn').disabled=true;
+ NA.cloneVoice(base(),cfg.key,'NOVA '+(cfg.user||'Saya'))};
+function onClone(o){const out=$('#cloneOut');recMs=0;updRec();let j={};try{j=JSON.parse(o.body||'{}')}catch(e){}
+ if(o.status===200&&j.voice_id){cfg.voiceId=j.voice_id;cfg.voice=true;store.set('cfg',cfg);NA.setVoiceId(cfg.voiceId);out.className='note ok';out.textContent='Suara baru siap dipakai NOVA.';reply('Ini suara baru saya. Bagaimana kedengarannya?')}
+ else{out.className='note bad';out.textContent='Gagal: '+(j.error&&j.error.message||o.error||('kode '+o.status))}}
+$('#voiceDefault').onclick=()=>{cfg.voiceId='';store.set('cfg',cfg);if(NA&&NA.setVoiceId)NA.setVoiceId('');$('#cloneOut').className='note';$('#cloneOut').textContent='Kembali ke suara default NOVA.'};
+function fillSet(){renderModels();renderKb();renderNeural();$('#sNeural').checked=cfg.neural;$('#sNpitch').value=String(cfg.npitch);$('#sKb').checked=cfg.kb;$('#sLearn').checked=cfg.learn;renderStyle();updRec();document.querySelectorAll('input[name=eng]').forEach(r=>r.checked=r.value===cfg.eng);$('#sName').value=cfg.name;$('#sUser').value=cfg.user;$('#sUrl').value=cfg.url;$('#sKey').value=cfg.key;$('#sAi').checked=cfg.ai;$('#sVoice').checked=cfg.voice;$('#sCont').checked=cfg.cont;$('#sVol').value=cfg.vol;$('#sMute').checked=cfg.mute;$('#testOut').textContent='';renderCust()}
+$('#setBtn').onclick=()=>{fillSet();$('#sheet').classList.add('open')};
 $('#closeSet').onclick=()=>$('#sheet').classList.remove('open');
 $('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').classList.remove('open')};
+$('#sVol').oninput=e=>{cfg.vol=+e.target.value;applyVol()};
 $('#addApp').onclick=()=>{const n=$('#cName').value.trim(),p=$('#cPkg').value.trim();if(!n||!/^[a-zA-Z0-9_.]+$/.test(p))return;custom.push({n,p});store.set('apps',custom);$('#cName').value=$('#cPkg').value='';renderCust()};
 $('#custList').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){custom.splice(+i,1);store.set('apps',custom);renderCust()}};
-$('#saveSet').onclick=()=>{cfg.name=$('#sName').value.trim()||'NOVA';cfg.user=$('#sUser').value.trim()||'Bos';store.set('cfg',cfg);renderBrand();updWake();$('#sheet').classList.remove('open');reply(`Pengaturan disimpan. Saya ${cfg.name}, siap membantu ${cfg.user}.`)};
+$('#clrMem').onclick=()=>{memory=[];store.set('mem',memory);$('#testOut').textContent='Riwayat percakapan dihapus.'};
+$('#clrCache').onclick=()=>{if(NA)NA.clearVoiceCache();$('#testOut').textContent='Cache suara dihapus.'};
+$('#testBtn').onclick=async()=>{
+ const out=$('#testOut');const keep={url:cfg.url,key:cfg.key};cfg.url=$('#sUrl').value.trim();cfg.key=$('#sKey').value.trim();
+ out.className='note';out.textContent='Menghubungi backend…';
+ if(!backendReady()){out.className='note bad';out.textContent='Alamat harus diawali https://';Object.assign(cfg,keep);return}
+ const h=await post('/health',null,15000);
+ let info=null;try{info=JSON.parse(h.body)}catch(e){}
+ if(h.status!==200||!info){out.className='note bad';out.textContent='Gagal: '+errText(h);Object.assign(cfg,keep);return}
+ const c=await post('/chat',{messages:[{role:'user',content:'Jawab hanya dengan kata: siap'}],name:cfg.name,user:cfg.user},30000);
+ const parts=[`OpenAI: ${info.openai?'terpasang':'BELUM'}`,`ElevenLabs: ${info.elevenlabs?'terpasang':'BELUM'}`,`Model: ${info.model}`];
+ parts.push(c.status===200?'Percakapan: berhasil':'Percakapan: '+errText(c));
+ out.className='note '+(c.status===200?'ok':'bad');out.textContent=parts.join(' · ');Object.assign(cfg,keep)};
+$('#saveSet').onclick=()=>{const ge=document.querySelector('input[name=eng]:checked');if(ge)cfg.eng=ge.value;cfg.name=$('#sName').value.trim()||'NOVA';cfg.user=$('#sUser').value.trim()||'Bos';cfg.url=$('#sUrl').value.trim();cfg.key=$('#sKey').value.trim();
+ cfg.ai=$('#sAi').checked;cfg.kb=$('#sKb').checked;cfg.learn=$('#sLearn').checked;cfg.neural=$('#sNeural').checked;cfg.npitch=+$('#sNpitch').value;cfg.voice=$('#sVoice').checked;cfg.cont=$('#sCont').checked;cfg.vol=+$('#sVol').value;
+ store.set('cfg',cfg);setMute($('#sMute').checked);renderBrand();renderChips();updWake();$('#sheet').classList.remove('open');
+ reply(`Pengaturan disimpan. Saya ${cfg.name}, siap membantu ${cfg.user}.`)};
 
-renderBrand();
-add('ai',esc(`${sapa()}, ${cfg.user}. Saya ${cfg.name}. Ketuk inti lalu bilang, misalnya, "buka WhatsApp".`));
+renderBrand();setMute(cfg.mute);renderChips();setS('idle');if(NA&&NA.setVoiceId&&cfg.voiceId)NA.setVoiceId(cfg.voiceId);
+const hello=`${sapa()}, ${cfg.user}. Saya ${cfg.name}. Sistem telah siap dan saya siap membantu Anda.`;
+add('ai',esc(hello)+(/^none/.test(engineFor())?'<br><span class="tag">Buka ⚙ untuk mengunduh otak AI offline gratis.</span>':''));
 }
 </script>
 </body>
