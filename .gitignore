@@ -3,3 +3,5 @@ build/
 local.properties
 .idea/
 *.iml
+app/libs/*.aar
+app/src/main/assets/lib/*.js
