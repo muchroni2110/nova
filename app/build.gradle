@@ -1,6 +1,38 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
 }
+
+// Mesin suara neural offline: AAR resmi sherpa-onnx (Apache-2.0) diunduh otomatis saat build pertama
+def sherpaVersion = '1.12.40'
+def sherpaAar = file("libs/sherpa-onnx-${sherpaVersion}.aar")
+if (!sherpaAar.exists()) {
+    sherpaAar.parentFile.mkdirs()
+    println "Mengunduh sherpa-onnx-${sherpaVersion}.aar …"
+    ant.get(src: "https://github.com/k2-fsa/sherpa-onnx/releases/download/v${sherpaVersion}/sherpa-onnx-${sherpaVersion}.aar", dest: sherpaAar)
+}
+
+// Pustaka pembaca dokumen untuk menu Pengetahuan (pdf.js Apache-2.0, JSZip MIT) diunduh otomatis
+def vendor = [
+    'pdf.min.js'       : 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+    'pdf.worker.min.js': 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+    'LICENSE-pdfjs.txt': 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/LICENSE',
+    'jszip.min.js'     : 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+    'LICENSE-jszip.md' : 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/LICENSE.markdown',
+]
+vendor.each { name, url ->
+    def f = file("src/main/assets/lib/${name}")
+    if (!f.exists()) {
+        f.parentFile.mkdirs()
+        println "Mengunduh ${name} …"
+        ant.get(src: url, dest: f)
+    }
+}
+
+// Kunci tanda tangan rilis diambil dari GitHub Secrets (lihat README).
+// Jika belum diatur, APK rilis ditandatangani dengan kunci debug agar tetap bisa dipasang.
+def ksFile = System.getenv('NOVA_KEYSTORE_FILE')
+def hasReleaseKey = ksFile && new File(ksFile).exists()
 
 android {
     namespace 'id.nova.asisten'
@@ -10,16 +42,49 @@ android {
         applicationId 'id.nova.asisten'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ? System.getenv('GITHUB_RUN_NUMBER').toInteger() + 1 : 2)
+        versionName "2.1." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+        // Mesin AI offline (llama.cpp) tersedia untuk HP 64-bit (arm64)
+        ndk { abiFilters 'arm64-v8a' }
+    }
+
+    signingConfigs {
+        if (hasReleaseKey) {
+            release {
+                storeFile file(ksFile)
+                storePassword System.getenv('NOVA_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('NOVA_KEY_ALIAS')
+                keyPassword System.getenv('NOVA_KEY_PASSWORD')
+            }
+        }
     }
 
     buildTypes {
-        release { minifyEnabled false }
+        release {
+            minifyEnabled false
+            signingConfig hasReleaseKey ? signingConfigs.release : signingConfigs.debug
+        }
     }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    packagingOptions {
+        jniLibs { useLegacyPackaging = false }
+    }
+}
+
+dependencies {
+    // llama.cpp untuk Android (MIT) — menjalankan model GGUF langsung di HP
+    implementation 'dev.ffmpegkit-maintained:llama-android:0.1.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+    // sherpa-onnx (suara neural offline) + pembongkar arsip .tar.bz2
+    implementation files("libs/sherpa-onnx-${sherpaVersion}.aar")
+    implementation 'org.apache.commons:commons-compress:1.26.2'
 }
